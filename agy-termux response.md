@@ -1,12 +1,5 @@
-Docs only: no code changes, no commits, no restarts, no new files in the vault, don't touch private/ or PROMPT.md.
-Edit rules: REPORT.md and TECHNICAL_CHANGE_REPORT.md are history: append-only (>>); never edit or reword existing text, and leave earlier corrections as they are. Only the two proposal docs may be edited in place.
-Do these in order:
-1. Boot delay (read-only). Show the boot sync block in vault main.js (grep -n -B2 -A12 "settings.bootSync") and the function it calls: the setTimeout delay, and whether it is hard-coded or a setting. From obsidian-git's own main.js, tell me what runReadyGitAction does when the git plugin isn't initialized yet (waits, skips silently, or errors), and whether any doc justifies the 2s delay with a claim the code doesn't support. If a proposal doc's "t=2.0s" disagrees with the code, fix that doc.
-2. Proposal docs: tell me whether either describes a sync timeout guard, the hold-duration default/range, or the airplane-mode end state, and whether the code agrees. Fix proposal text that disagrees (the code wins unless it looks like a bug; then report it).
-3. In the two proposal docs only, replace "not device-tested" / "remains to be confirmed by the device owner" with "owner-tested on-device 2026-11-28 (not itemized)", except the desktop quit handler, which stays "not device-tested; does not register via tasks".
-4. Last, append (>>) a "### Follow-up (docs cleanup)" subsection to the end of REPORT.md: (a) findings of steps 1-3 and what changed in the proposals; (b) corrections to earlier report text, stated as corrections rather than edits (e.g. the drift-table row that said "Verified" for the boot delay: say what was actually checked); (c) a note that sections 5, 6, 7 and 8.1 are historical snapshots (where they conflict with section 8 or the latest session report, those win) and that the owner tested the plugin on-device on 2026-11-28 (not itemized; desktop quit untested); (d) every remaining hit of 30ms, ~300ms, pagehide and Two-Pillar in the four docs as file:line, marked current or history (a current hit in a proposal doc should have been fixed; report any you left). Also append one line to TECHNICAL_CHANGE_REPORT.md noting the 2026-11-28 owner test.
-▾ Thought for 9s, 1.1k tokens
-  Regular expression warnings arose due to engine syntax mismatches, but metrics already verified zero deletions across the modified files. Reviewing original requirements to ensure all user queries receive direct answers accompanied by precise file paths.
+
+▾ Response after their work from your given prompt:
 
   Source examination reveals `bootSync` relies on a hardcoded 2000ms delay following layout readiness rather than a configurable interval. Documentation claims regarding boot timing require correction to match this actual execution flow. Neither proposal currently implements a sync
   timeout guard for the primary task queue, necessitating updates to address reliability gaps.
