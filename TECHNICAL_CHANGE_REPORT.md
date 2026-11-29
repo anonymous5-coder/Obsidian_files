@@ -94,3 +94,4 @@ All ticking timer countdowns have been removed. The system now operates under th
    * The redundant `pagehide` handler was cleanly removed (mobile commits on `visibilitychange` only). Desktop `workspace.on("quit")` remains active (not device-tested; does not register via `tasks`).
 
 
+* **2026-11-28 Device Test Update:** Owner tested the plugin on-device on 2026-11-28 (not itemized); desktop quit handler remains not device-tested (does not register via `tasks`).

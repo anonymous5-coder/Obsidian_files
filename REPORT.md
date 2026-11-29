@@ -764,3 +764,55 @@ To achieve 100% harmonious, overlap-free operation between both plugins, the rec
   - In `main.js`, `app.workspace.on("quit", async () => ...)` defines an async callback but does NOT register its returned promise via `tasks.add(...)` (Obsidian passes a `Tasks` parameter). Consequently, on desktop, the application process may terminate before the async flush and commit complete. Mark: **not device-tested**.
 * **Device UI Behavior:**
   - Automated syntactical (`node --check`) and TypeScript (`tsc --noEmit`) verifications passed, but live UI behavior on physical hardware remains to be confirmed by the device owner.
+
+### Follow-up (docs cleanup)
+
+#### (a) Findings of Steps 1–3 & Proposal Updates
+* **Step 1 — Boot Delay & `obsidian-git` Initialization:**
+  * Vault `main.js:113–119` (`app.workspace.onLayoutReady`) uses a **hard-coded `2000ms` (`2.0s`) `setTimeout`** (`window.setTimeout(() => this.runBootSync(), 2000)`), not a configurable setting (`settings.bootSync` is boolean only), and measured from `onLayoutReady` rather than fixed `t = 2.0s` from app startup.
+  * `runBootSync()` (`main.js:254–300`) exits silently (`return`) if `!this.settings.bootSync` or `!gitPlugin?.gitManager`, runs pre-flight `status()` and `canPush()`, exits silently if nothing needs syncing, and otherwise awaits `this.triggerCommitAndSync("boot-sync")`.
+  * In `obsidian-git/main.js` (v2.43.0), `commitAndSync` wraps `performCommitAndSync` inside `runReadyGitAction` (`runReadyGitAction(e) { return Li(this.plugin, async () => await this.plugin.isAllInitialized() ? e() : { status: "skipped", reason: "not-ready" }); }`), where `isAllInitialized()` runs `this.gitReady || await this.init({ fromReload: !0 })`. Therefore, if `obsidian-git` is not initialized yet (`!gitReady`), `runReadyGitAction` **waits** for `init({ fromReload: true })`; if `gitReady` remains false afterwards (disabled, `missing-git`, `missing-repo` — `init()` shows UI error/notice for missing git/repo), it **skips silently** with `{ status: "skipped", reason: "not-ready" }` without throwing.
+  * **Proposal fixes applied:** Both `GIT_SYNC_ARCHITECTURE_PROPOSAL.md` (§2.3, §4.B) and `GIT_SYNC_COMPANION_PROPOSAL.md` (§1.2 #2, §3.3, §4.B) claimed startup sync runs at `"$t = 2.0\text{s}$ on app startup"`; fixed to hard-coded `2000ms` `setTimeout` inside `app.workspace.onLayoutReady` (plus `runBootSync` silent skip on `!gitPlugin?.gitManager` and `runReadyGitAction` init/skip behavior). `GIT_SYNC_COMPANION_PROPOSAL.md:20` also falsely claimed `obsidian-git`'s `autoPullOnBoot` pulls `"at $t \approx 0.5\text{s}$"` (`obsidian-git` has no 0.5s timer; it runs inside `onLayoutReady -> init()` after `await checkRequirements()`); fixed to `"during layout-ready initialization"`.
+* **Step 2 — Proposal Audit Against Code (`sync timeout guard`, `holdDuration`, `airplane-mode end state`):**
+  * **Sync timeout guard:** Neither proposal mentioned one. Vault `main.js:203–217` waits on `promiseQueue.addTask`'s finish callback with **no timeout guard**, clearing `this.isSyncing = false` unconditionally in `finally` (only the `obsidian-git:push` command fallback has a `1500ms` `setTimeout`). Documented in both proposals (§2.1 / §3.1).
+  * **Hold-duration default/range:** `GIT_SYNC_COMPANION_PROPOSAL.md` matched `main.js` (`holdDuration` default `650ms`, range `400–1200ms`); added `step 50ms` (`setLimits(400, 1200, 50)`) and desktop mouse fallback clarity. Aligned `GIT_SYNC_ARCHITECTURE_PROPOSAL.md` (§2.1, §4.B), which previously listed `650ms` without the `400–1200ms` (step `50ms`) slider range or `showFabOnDesktop: false`.
+  * **Airplane-mode / offline end state:** Neither proposal described it previously. In `main.js:226–246`, after `finally { this.isSyncing = false; }`, if `!hasEditsDuringSync` and `gitManager.canPush()` is `true` (e.g., local commit succeeded in airplane mode before pull/push failed offline), FAB ends **🔵 Blue (`committed`)** (`🟠 Orange` if `hasEditsDuringSync`). Documented in both proposals (§2.1 / §3.2).
+  * **Suspected bugs reported (code untouched per docs-only rule):**
+    1. *Clean-vault offline false-green (`main.js:234–245`):* If `canPush()` is `false` (no uncommitted edits or unpushed commits) and offline `pull` fails (`NoNetworkError` caught inside `obsidian-git`'s `Li()`, so `addTask` resolves cleanly without throwing to `triggerCommitAndSync`), the `else` branch runs `this.showSuccessFeedback()` (🟢 Green) despite sync failure.
+    2. *`triggerLocalCommit` optimistic status (`main.js:144–176`):* Does not set `this.isSyncing = true` during `addTask`, and sets `syncState = "committed"` unconditionally without checking `obsidian-git`'s returned `{ status }`.
+    3. *`runBootSync` early bailout (`main.js:257`):* Returns silently if `!gitPlugin?.gitManager` instead of letting `runReadyGitAction` -> `isAllInitialized()` initialize, though `init()` assigns `gitManager` before `await checkRequirements()`.
+* **Step 3 — Device-Tested Wording:**
+  * Updated `GIT_SYNC_ARCHITECTURE_PROPOSAL.md` (header) and `GIT_SYNC_COMPANION_PROPOSAL.md` (header & §5; removed unverified `"CERTIFIED"` label) to mark `owner-tested on-device 2026-11-28 (not itemized)`. Both proposals preserve desktop quit as `"not device-tested; does not register via tasks"`.
+
+#### (b) Corrections to Earlier `REPORT.md` Text
+* **Correction to line 739 (`## Session report 2026-11-25` Drift Table row for `GIT_SYNC_ARCHITECTURE_PROPOSAL.md` §2.3):** That row stated `"Verified one atomic commitAndSync call per plugin load at $t=2.0\text{s}$."` Actually checked: static inspection of `main.js:113–119, 254–300` only (no runtime timing check); `window.setTimeout(() => this.runBootSync(), 2000)` runs 2000ms *after `app.workspace.onLayoutReady`* (not fixed `t = 2.0s` from app startup) and skips silently if `!gitPlugin?.gitManager` or vault is clean & up to date.
+* **Correction to lines 296, 309, 462, 467, 564 (`autoPullOnBoot` at `t ≈ 0.5s`):** `obsidian-git/main.js` has no `0.5s` timer; `autoPullOnBoot` executes directly inside `onLayoutReady -> init()` after `await checkRequirements()`.
+* **Correction to lines 569–574 (§8.3 Idea I2):** That pseudo-workflow still depicts a 3-step `commit -> pull -> push2` boot sequence at `t = 2.0s`, whereas final `main.js:254–294` schedules `runBootSync()` 2000ms after `onLayoutReady` and delegates to `triggerCommitAndSync("boot-sync")` (`commitAndSync`).
+* **Correction to lines 715–720:** Both `GIT_SYNC_ARCHITECTURE_PROPOSAL.md` and `GIT_SYNC_COMPANION_PROPOSAL.md` received additional alignment edits in this follow-up pass for boot delay wording, `holdDuration` range/step, lack of sync timeout guard, airplane-mode end state, `syncMethod: "merge"` / `disablePush: false`, `pagehide` removal in `GIT_SYNC_ARCHITECTURE_PROPOSAL.md`, and `2026-11-28` owner test status.
+
+#### (c) Historical Snapshot Precedence & Owner Test Notice
+* **Sections 5, 6, 7, and 8.1 of `REPORT.md` are historical snapshots** from earlier audit passes (v1.0.0/v1.1.0 prototypes, 6s timer, `autoPullOnBoot` + `push2`, and prototype exit assumptions). Wherever those sections conflict with **Section 8 (8.2–8.4)**, **`## Session report 2026-11-25: revert + docs audit`**, or this **`### Follow-up (docs cleanup)`**, **Section 8 and the latest session reports win**.
+* **Device test record:** The owner tested the plugin on-device on **2026-11-28 (not itemized)**; the desktop quit handler remains **not device-tested; does not register via `tasks`**.
+
+#### (d) Remaining Audit Pattern Hits Across the Four Docs (`file:line`, pre-append scan of lines 1–766)
+* **`30ms`:**
+  * `GIT_SYNC_ARCHITECTURE_PROPOSAL.md:69` — **current (kept: explicit C-Git desktop estimate `(Desktop ~30ms is an estimate)` in benchmark comparison)**
+  * `GIT_SYNC_COMPANION_PROPOSAL.md:19` — **current (kept: explicit desktop estimate `(desktop ~30ms is an estimate)` in mobile benchmark note)**
+  * `GIT_SYNC_COMPANION_PROPOSAL.md:106` — **current (kept: explicit desktop estimate `(desktop ~30ms is an estimate)` in §3.4)**
+  * `REPORT.md:135, 184, 334, 422, 448` — **history** (v1.0/v1.1 historical audit snapshots in §§5–8.1)
+  * `REPORT.md:546, 598` — **current** (§8.3 I1 & I5 explicit desktop ~30ms estimate paired with ~1.9s mobile measurement)
+  * `REPORT.md:718, 719, 736, 737, 740, 742` — **history** (2026-11-25 session log and drift table quoting old claims)
+  * `TECHNICAL_CHANGE_REPORT.md:24, 36` — **current** (explicit desktop ~30ms estimate paired with ~1.9s mobile measurement)
+* **`~300ms`:**
+  * `GIT_SYNC_ARCHITECTURE_PROPOSAL.md`: 0 hits; `GIT_SYNC_COMPANION_PROPOSAL.md`: 0 hits; `TECHNICAL_CHANGE_REPORT.md`: 0 hits
+  * `REPORT.md:741` — **history** (drift table quoting fixed old claim)
+* **`pagehide`:**
+  * `GIT_SYNC_ARCHITECTURE_PROPOSAL.md`: **0 hits** (removed line 70 reference in this cleanup); `GIT_SYNC_COMPANION_PROPOSAL.md`: **0 hits**
+  * `REPORT.md:119, 374` — **history** (historical v1.0/v1.1 snapshots in §§5.1, 7.1)
+  * `REPORT.md:602` — **history/note** (§8.3 I5 noting redundant `pagehide` is removed)
+  * `REPORT.md:709, 719, 728, 740, 746, 750` — **history** (2026-11-25 session log, grep counts, drift table, commit notes)
+  * `TECHNICAL_CHANGE_REPORT.md:90, 94` — **history/note** (§5 documenting reverted `5442bd1` and `pagehide` removal)
+* **`Two-Pillar`:**
+  * `GIT_SYNC_ARCHITECTURE_PROPOSAL.md`: **0 hits**; `GIT_SYNC_COMPANION_PROPOSAL.md`: **0 hits**
+  * `REPORT.md:755` — **history** (commit summary of reverted `5442bd1`)
+  * `TECHNICAL_CHANGE_REPORT.md:90` — **history** (§5 documenting reverted `5442bd1` attempt)

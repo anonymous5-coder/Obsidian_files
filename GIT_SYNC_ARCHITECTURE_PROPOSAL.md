@@ -7,7 +7,7 @@
 > **Core Sync Engine:** **Obsidian Git Community Plugin** (Official v2.43.0; managing Git execution, credentials, and merge conflict resolution)  
 > **Mobile Controller & Sentry:** **GitSync Companion** (v1.2.0; Dual-Action FAB, best-effort local exit commit, Gold-Standard boot engine)  
 > **Administrative & Scaffolding Tool:** **Termux Native Git CLI**  
-> **Execution Status:** **NEW-STATE ARCHITECTURAL SYNTHESIS — LIVE CODEBASE DEPLOYED**  
+> **Execution Status:** **NEW-STATE ARCHITECTURAL SYNTHESIS — LIVE CODEBASE DEPLOYED (owner-tested on-device 2026-11-28 (not itemized); desktop quit not device-tested; does not register via `tasks`)**  
 > **Date:** November 19, 2026  
 
 ---
@@ -52,27 +52,28 @@
 Rather than relying on fragile ticking timers that fail when an app is quickly swiped away, the architecture uses intentional user controls and lifecycle hooks:
 
 ### 2.1 The Dual-Action FAB (Idea I1)
-* **Short Tap (< 650ms): Instant Local Commit**
+* **Short Tap (< `holdDuration`, default 650ms; slider 400–1200ms, step 50ms): Instant Local Commit**
   - Staged and committed directly to local `.git/objects` as a fast local commit.
   - 100% offline-safe; zero network overhead.
-  - FAB turns **🔵 Blue ("Committed Locally / Safe to Exit")** with a crisp single haptic vibration (`40ms`).
-* **Long Press / Hold ($\ge$ 650ms): Full Gold-Standard Sync**
-  - Sequentially executes: **Commit Local (1st) $\to$ Pull Remote (2nd) $\to$ Push Combined (3rd)**.
-  - FAB pulses with accent glow $\to$ dual haptic vibration (`50ms, 50ms, 100ms`) $\to$ spinning sync animation $\to$ **🟢 Green Checkmark**.
+  - FAB turns **🔵 Blue ("Committed Locally / Safe to Exit")** with a crisp single haptic vibration (`40ms` on mobile touch; desktop mouse fallback omits vibration).
+* **Long Press / Hold ($\ge$ `holdDuration`, default 650ms): Full Gold-Standard Sync**
+  - Sequentially executes via `obsidian-git`'s serial `promiseQueue.addTask` (no sync timeout guard; `isSyncing` is always cleared in `finally`, while only the `obsidian-git:push` command fallback uses a 1500ms timeout): **Commit Local (1st) $\to$ Pull Remote (2nd) $\to$ Push Combined (3rd)**.
+  - FAB pulses with accent glow $\to$ dual haptic vibration (`50ms, 50ms, 100ms` on mobile touch) $\to$ spinning sync animation $\to$ **🟢 Green Checkmark** (auto-resets to idle after 2000ms).
+  - **Airplane-Mode / Offline & Mid-Sync End States:** If edits occur during sync (`hasEditsDuringSync`), FAB ends **🟠 Orange (`dirty`)**. Otherwise, if local unpushed commits remain (`canPush() === true`, e.g., local commit succeeded before pull/push failed offline), FAB ends **🔵 Blue (`committed`)**. *(Suspected code bug: if `canPush()` is `false` on a clean vault and offline pull fails, `obsidian-git` catches `NoNetworkError` internally so the `else` branch falls through to `showSuccessFeedback()`, showing **🟢 Green**).*
 * **Touch Dragging (> 8px displacement):**
   - Draggable anywhere on screen. Position persists across app restarts and dynamically clamps to screen boundaries during rotation.
 
 ### 2.2 Best-Effort Local Exit Commit (Idea I5)
-* When the app is minimized or switched (`visibilitychange === "hidden"` on mobile):
-* Runs a best-effort local commit. It completes on app switch/background (observed by the owner) but may be cut short by a swipe-out.
-* Empirical benchmarks (single measurements on Realme RMX3780): an isomorphic-git commit takes ~1,884ms on Android scoped storage, while a Recent Apps swipe-out delivers process termination via SIGKILL in ~657ms. (Desktop ~30ms is an estimate; desktop quit is not device-tested and does not register via `tasks`).
+* When the app is minimized or switched (`document.visibilityState === "hidden"` via `visibilitychange`, registered across platforms alongside `workspace.on("quit")`):
+* Runs a best-effort local commit (or full sync if `exitAction === "sync"`). It completes on app switch/background (observed by the owner) but may be cut short by a swipe-out.
+* Empirical benchmarks (single measurements on Realme RMX3780): an isomorphic-git commit takes ~1,884ms on Android scoped storage, while a Recent Apps swipe-out delivers process termination via SIGKILL in ~657ms. (Desktop ~30ms is an estimate; desktop quit is not device-tested; does not register via `tasks`).
 * If a swipe-out cuts the commit mid-way, `flushActiveEditor()` has already saved note text from RAM to disk (~150ms), and Boot Sync commits the leftovers on next launch (observed recovery: commit `bc06072`).
-* Mobile commits on `visibilitychange` only; redundant `pagehide` is removed.
+* Mobile commits on `visibilitychange` only.
 
 ### 2.3 Unified Gold-Standard Boot Sequence (Idea I2)
-* Runs at $t = 2.0\text{s}$ on app startup via one atomic `commitAndSync` call per plugin load:
+* Scheduled via a hard-coded `2000ms` (`2.0s`) `window.setTimeout` inside `app.workspace.onLayoutReady` (not a configurable setting; exits silently if `bootSync` is OFF or `!gitPlugin?.gitManager`), running at most one atomic `commitAndSync` call per plugin load:
   $$\text{Commit Local (1st)} \longrightarrow \text{Pull Remote (2nd)} \longrightarrow \text{Push Combined (3rd)}$$
-* Eliminates premature pull collisions and duplicate boot pulls. Pre-flight checks skip network if the vault is clean and up to date.
+* Pre-flight `gitManager.status()` and `gitManager.canPush()` checks skip network chatter if the vault is clean and up to date. Inside `obsidian-git`, `commitAndSync` calls `runReadyGitAction`, which awaits `isAllInitialized()` if `!gitReady` and skips silently (`{ status: "skipped", reason: "not-ready" }`) if still unready.
 
 ---
 
@@ -112,11 +113,13 @@ Because the repository is **PUBLIC**, credential isolation is enforced by physic
 * **Auto backup interval (minutes):** Set to `0` (Disabled) — *eliminates redundant background timers*.
 * **Auto backup after stopping file edits:** Set to `false` (OFF).
 * **Pull before push:** Set to `true` (ON; safety guarantee for manual syncs).
-* **Push on commit and sync:** Set to `true` (ON).
+* **Push on commit and sync:** Set to `true` (ON; `disablePush: false` in `data.json`).
+* **Sync method (`syncMethod`):** `merge` (commits before pulling when `pullBeforePush` is ON).
 
 ### B. In GitSync Companion (`git-sync-companion`):
 * **Show FAB on mobile:** ON (`true`).
-* **Hold duration for full sync:** `650ms`.
-* **Boot-time Gold-Standard sync:** ON (`true`).
+* **Show FAB on desktop:** OFF (`false`).
+* **Hold duration for full sync:** `650ms` default (slider `400–1200ms`, step `50ms`).
+* **Boot-time Gold-Standard sync:** ON (`true`; on/off toggle only — delay is hard-coded `2000ms` after `onLayoutReady`).
 * **Action on app exit / background:** `Local Commit Only` (`commit`).
 * **Haptic feedback:** ON (`true`).
