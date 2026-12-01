@@ -1,1 +1,1 @@
-Git implied, 
+Go ahead and continue. (New empty repo created on github), you have all permissions including push.
