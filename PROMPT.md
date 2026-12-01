@@ -10,4 +10,4 @@ Rules: don't touch the vault (/storage/emulated/0/Documents/Obsidian) or its git
 8. git add an explicit file list (not -A); show git status and git diff --cached --stat; commit "Initial commit: GitSync Companion"; then print git log -1 --format='%an <%ae>'.
 9. Optionally run `ssh -T git@github.com` and report its one-line result (it pushes nothing). Then print the exact commands for me to run: git remote add origin git@github.com:USER/REPO.git, then git push -u origin main.
 
-(Do all the operations by SSH)
+(Do all the operations by SSH if it feels the better way, you must know all the git's information, you will get that, so you can fill that placeholder.)
