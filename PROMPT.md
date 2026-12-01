@@ -5,6 +5,6 @@ Rules: don't touch the vault (/storage/emulated/0/Documents/Obsidian) or its git
 3. .gitignore: node_modules/, data.json, .env, *.log, backups. Keep main.js tracked (it is the distributable).
 4. README.md: surgically fix stale claims (grep: 30ms, pagehide, SIGKILL, ~300, "exit sentry", Two-Pillar, t=2.0s, natively, index.lock). Add a short honest status line. Don't rewrite otherwise.
 5. Check manifest.json has id, name, version, minAppVersion, description, author, isDesktopOnly; report problems; don't change the id.
-6. git init -b main; set repo-local user.name "<YOUR NAME>" and user.email "<YOUR NOREPLY EMAIL>".
+6. git init -b main; set repo-local user.name "<my NAME>" and user.email "<my NOREPLY EMAIL>".
 7. git add an explicit file list (not -A); show git status and git diff --cached --stat; commit "Initial commit: GitSync Companion".
 8. Print the exact commands for me to run: git remote add origin https://github.com/<USER>/<REPO>.git, then git push -u origin main. Put no token in the URL.
