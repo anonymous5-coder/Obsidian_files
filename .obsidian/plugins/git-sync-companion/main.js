@@ -30,6 +30,9 @@ module.exports = class GitSyncCompanionPlugin extends Plugin {
     this.isCommittedLocally = false;
     this.isSyncing = false;
     this.hasEditsDuringSync = false;
+    this.changeCount = 0;
+    this.pendingLocalCommits = 0;
+    this.pendingCommitStartChangeCount = null;
 
     this.fabEl = null;
     this.successResetTimer = null;
@@ -99,12 +102,36 @@ module.exports = class GitSyncCompanionPlugin extends Plugin {
     window.addEventListener("resize", this.handleResize);
 
     this.registerEvent(
-      this.app.workspace.on("quit", async () => {
-        await this.flushActiveEditor();
-        if (this.settings.exitAction === "commit" && this.isDirty) {
-          await this.triggerLocalCommit("desktop-quit");
-        } else if (this.settings.exitAction === "sync" && (this.isDirty || this.isCommittedLocally)) {
-          await this.triggerCommitAndSync("desktop-quit");
+      this.app.workspace.on("quit", (tasks) => {
+        const runQuitWork = async () => {
+          let timeoutId = null;
+          const work = (async () => {
+            await this.flushActiveEditor();
+            if (this.settings.exitAction === "commit" && this.isDirty) {
+              await this.triggerLocalCommit("desktop-quit");
+            } else if (this.settings.exitAction === "sync" && (this.isDirty || this.isCommittedLocally)) {
+              await this.triggerCommitAndSync("desktop-quit");
+            }
+          })().catch((err) => {
+            console.error("[GitSync Companion] Quit handler error:", err);
+          });
+
+          try {
+            const timeoutPromise = new Promise((resolve) => {
+              timeoutId = window.setTimeout(resolve, 10000);
+            });
+            await Promise.race([work, timeoutPromise]);
+          } finally {
+            if (timeoutId !== null) {
+              window.clearTimeout(timeoutId);
+            }
+          }
+        };
+
+        if (tasks && typeof tasks.add === "function") {
+          tasks.add(runQuitWork);
+        } else {
+          runQuitWork();
         }
       })
     );
@@ -130,6 +157,7 @@ module.exports = class GitSyncCompanionPlugin extends Plugin {
   }
 
   onVaultChange(type) {
+    this.changeCount++;
     this.isDirty = true;
     this.isCommittedLocally = false;
     if (this.isSyncing) {
@@ -148,30 +176,101 @@ module.exports = class GitSyncCompanionPlugin extends Plugin {
     const gitPlugin = this.app.plugins?.getPlugin("obsidian-git");
     if (!gitPlugin) return;
 
-    try {
-      console.log(`[GitSync Companion] Fast local commit (${source})...`);
-      await new Promise((resolve) => {
-        if (gitPlugin.promiseQueue?.addTask && gitPlugin.gitActions?.commit) {
-          gitPlugin.promiseQueue.addTask(
-            () => gitPlugin.gitActions.commit({ fromAuto: true, mode: "all" }),
-            (res) => resolve(res)
-          );
-        } else {
-          this.app.commands.executeCommandById("obsidian-git:commit");
-          resolve(null);
-        }
-      });
+    const isUserTap = source !== "lifecycle-exit" && source !== "desktop-quit";
+    const changeCountBefore = this.changeCount;
+    if (this.pendingLocalCommits === 0) {
+      this.pendingCommitStartChangeCount = changeCountBefore;
+    }
+    this.pendingLocalCommits++;
 
+    const markDirty = () => {
+      this.isDirty = true;
+      this.isCommittedLocally = false;
+      this.syncState = "dirty";
+      this.updateFabUI();
+    };
+
+    const markCommitted = () => {
       this.isDirty = false;
       this.isCommittedLocally = true;
       this.syncState = "committed";
       this.updateFabUI();
+    };
 
-      if (source !== "lifecycle-exit" && source !== "desktop-quit") {
-        new Notice("GitSync: Saved locally", 1500);
+    try {
+      console.log(`[GitSync Companion] Fast local commit (${source})...`);
+      const res = await new Promise((resolve) => {
+        if (gitPlugin.promiseQueue?.addTask && gitPlugin.gitActions?.commit) {
+          gitPlugin.promiseQueue.addTask(
+            () => gitPlugin.gitActions.commit({ fromAuto: true, mode: "all" }),
+            (result) => resolve(result)
+          );
+        } else {
+          const executed = this.app.commands.executeCommandById("obsidian-git:commit");
+          resolve(executed ? { status: "fallback-dispatched" } : { status: "failed" });
+        }
+      });
+
+      const outcome = res?.status === "success" ? res.value : res;
+      const commitStatus = outcome?.status;
+
+      if (this.changeCount !== changeCountBefore) {
+        markDirty();
+        return;
+      }
+
+      if (commitStatus === "committed" || commitStatus === "fallback-dispatched") {
+        markCommitted();
+        if (isUserTap) {
+          new Notice("GitSync: Saved locally", 1500);
+        }
+        return;
+      }
+
+      if (commitStatus === "nothing-to-commit") {
+        let canPush = false;
+        try {
+          if (gitPlugin?.gitManager?.canPush) {
+            canPush = await gitPlugin.gitManager.canPush();
+          }
+        } catch (e) {}
+
+        if (this.changeCount !== changeCountBefore) {
+          markDirty();
+        } else if (canPush) {
+          markCommitted();
+        } else {
+          this.isDirty = false;
+          this.isCommittedLocally = false;
+          if (this.syncState !== "success") {
+            this.syncState = "idle";
+            this.updateFabUI();
+          }
+        }
+        return;
+      }
+
+      markDirty();
+      if (isUserTap) {
+        const reason = outcome?.reason ? ` (${outcome.reason})` : "";
+        new Notice(
+          commitStatus === "skipped"
+            ? `GitSync: Local commit skipped${reason}`
+            : "GitSync: Local commit failed",
+          3000
+        );
       }
     } catch (err) {
       console.error("[GitSync Companion] Local commit failed:", err);
+      markDirty();
+      if (isUserTap) {
+        new Notice(`GitSync: Local commit failed (${err?.message || err})`, 3000);
+      }
+    } finally {
+      this.pendingLocalCommits = Math.max(0, this.pendingLocalCommits - 1);
+      if (this.pendingLocalCommits === 0) {
+        this.pendingCommitStartChangeCount = null;
+      }
     }
   }
 
@@ -304,11 +403,25 @@ module.exports = class GitSyncCompanionPlugin extends Plugin {
     // ignore intermediate events to avoid flipping FAB to blue mid-sync.
     if (this.isSyncing) return;
 
+    const refsStartChangeCount = this.changeCount;
+    const commitStartChangeCount =
+      this.pendingLocalCommits > 0 ? this.pendingCommitStartChangeCount : null;
+    if (commitStartChangeCount !== null && this.changeCount !== commitStartChangeCount) {
+      return;
+    }
+
     const gitPlugin = this.app.plugins?.getPlugin("obsidian-git");
 
     if (gitPlugin?.gitManager?.canPush) {
       try {
         const canPush = await gitPlugin.gitManager.canPush();
+        if (
+          this.isSyncing ||
+          this.changeCount !== refsStartChangeCount ||
+          (commitStartChangeCount !== null && this.changeCount !== commitStartChangeCount)
+        ) {
+          return;
+        }
         if (canPush) {
           // Local commits exist, unpushed -> maintain Blue "Committed" badge!
           this.isDirty = false;
@@ -318,6 +431,14 @@ module.exports = class GitSyncCompanionPlugin extends Plugin {
           return;
         }
       } catch (e) {}
+    }
+
+    if (
+      this.isSyncing ||
+      this.changeCount !== refsStartChangeCount ||
+      (commitStartChangeCount !== null && this.changeCount !== commitStartChangeCount)
+    ) {
+      return;
     }
 
     // Fully in sync with remote

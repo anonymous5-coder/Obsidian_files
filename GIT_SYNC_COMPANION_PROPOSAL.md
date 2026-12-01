@@ -6,7 +6,7 @@
 > **Author:** Antigravity (Systems Architect) & anonymous5-coder  
 > **Target Platforms:** Obsidian Mobile (Android / iOS) & Obsidian Desktop (macOS / Windows / Linux)  
 > **Primary Ecosystem Companion:** `obsidian-git` (`Vinzent03/obsidian-git` v2.0.0+)  
-> **Status:** **NEW-STATE ARCHITECTURE SPECIFICATION — LIVE CODEBASE DEPLOYED (owner-tested on-device 2026-11-28 (not itemized); desktop quit not device-tested; does not register via `tasks`)**  
+> **Status:** **NEW-STATE ARCHITECTURE SPECIFICATION — LIVE CODEBASE DEPLOYED (owner-tested on-device 2026-11-28 (not itemized); desktop quit registers via `tasks` with a 10s cap, not device-tested)**  
 > **Date:** November 19, 2026  
 
 ---
@@ -22,7 +22,7 @@
 ### 1.2 The Definitive Solution: The "Handy / Intentional" Paradigm (New-State)
 `GitSync Companion` v1.2.0 establishes a clean, deterministic division of labor between human intent, mobile lifecycle events, and Git plumbing:
 1. **Dual-Action Floating Action Button (FAB) (Idea I1):**
-   * **Short Tap (< `holdDuration`, default 650ms):** **Instant Local Commit**. Zero network, 100% offline-safe, single haptic buzz (`40ms` on mobile touch), turns 🔵 Blue.
+   * **Short Tap (< `holdDuration`, default 650ms):** **Instant Local Commit**. Zero network, 100% offline-safe, single haptic buzz (`40ms` on mobile touch), turns 🔵 Blue on `"committed"` (or `"nothing-to-commit"` + `canPush()`), stays 🟠 Orange if edits arrived mid-commit or on `"skipped"`/error (Notice on user tap only), or ⚪ Idle if clean with `!canPush()`.
    * **Long Press ($\ge$ `holdDuration`, default 650ms):** **Full Gold-Standard Sync**. Pulses with accent glow $\to$ dual haptic buzz (`[50, 50, 100]` on mobile touch) $\to$ **Commit 1st $\to$ Pull 2nd $\to$ Push 3rd** $\to$ turns 🟢 Green (or 🔵 Blue in airplane mode if unpushed commits remain; see §3.2).
 2. **Unified Gold-Standard Boot Engine (Idea I2):**
    * Companion schedules startup sync via a hard-coded `2000ms` `setTimeout` inside `app.workspace.onLayoutReady`, running:
@@ -100,7 +100,7 @@ Scheduled via a hard-coded `2000ms` (`2.0s`) `window.setTimeout` inside `app.wor
 * *(Note: In Obsidian Git v2.43.0, the command `obsidian-git:push` maps to `commitAndSync`, while `obsidian-git:push2` maps to standalone `push`)*.
 
 ### 3.4 Best-Effort Local Exit Commit (Idea I5)
-* Listens to `document` `visibilitychange` (`document.visibilityState === "hidden"`) across platforms and `app.workspace.on("quit")` (desktop quit is not device-tested; does not register via `tasks`).
+* Listens to `document` `visibilitychange` (`document.visibilityState === "hidden"`) across platforms and `app.workspace.on("quit")` (registers work via `tasks.add` with a 10s `Promise.race` timeout cap; desktop quit not device-tested).
 * When app is backgrounded or switched:
   - If `exitAction === "commit"` (default) and `isDirty`: executes a best-effort local commit. It completes on app switch/background (observed by the owner) but may be cut short by a swipe-out. (`exitAction === "sync"` runs `triggerCommitAndSync` when `isDirty || isCommittedLocally`; `"disabled"` does nothing).
   - On swipe-out, Android terminates the process via SIGKILL in ~657ms (single measurement, Realme RMX3780) while a mobile commit takes ~1,884ms (desktop ~30ms is an estimate).
@@ -135,7 +135,7 @@ Scheduled via a hard-coded `2000ms` (`2.0s`) `window.setTimeout` inside `app.wor
 ## 5. Technical Verification & Device Test Status
 
 * **Syntax Check:** `node --check main.js` passed cleanly (0 syntax errors).
-* **Device Test Status:** owner-tested on-device 2026-11-28 (not itemized). Desktop quit handler: not device-tested; does not register via `tasks`.
+* **Device Test Status:** owner-tested on-device 2026-11-28 (not itemized). Desktop quit handler: registers via `tasks.add` with a 10s cap; not device-tested.
 * **Dual Location Synchronization:**
   - Active Vault: `/storage/emulated/0/Documents/Obsidian/.obsidian/plugins/git-sync-companion/`
   - Standalone Project: `/data/data/com.termux/files/home/projects/git-sync-companion/`

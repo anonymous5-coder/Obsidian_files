@@ -95,3 +95,4 @@ All ticking timer countdowns have been removed. The system now operates under th
 
 
 * **2026-11-28 Device Test Update:** Owner tested the plugin on-device on 2026-11-28 (not itemized); desktop quit handler remains not device-tested (does not register via `tasks`).
+* **2026-12-01 Fixes (Quit Tasks + Local Commit Status):** Registered `workspace.on("quit")` via `tasks.add` (10s `Promise.race` cap) and updated `triggerLocalCommit()` (+ `changeCount` / `onGitRefsChanged()` guard) to inspect `obsidian-git` commit status and preserve mid-commit edits (`main.js` and `src/main.ts` verified with `node --check`, `cmp`, and `tsc --noEmit`; not device-tested).

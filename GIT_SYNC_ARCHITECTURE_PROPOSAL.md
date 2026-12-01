@@ -7,7 +7,7 @@
 > **Core Sync Engine:** **Obsidian Git Community Plugin** (Official v2.43.0; managing Git execution, credentials, and merge conflict resolution)  
 > **Mobile Controller & Sentry:** **GitSync Companion** (v1.2.0; Dual-Action FAB, best-effort local exit commit, Gold-Standard boot engine)  
 > **Administrative & Scaffolding Tool:** **Termux Native Git CLI**  
-> **Execution Status:** **NEW-STATE ARCHITECTURAL SYNTHESIS — LIVE CODEBASE DEPLOYED (owner-tested on-device 2026-11-28 (not itemized); desktop quit not device-tested; does not register via `tasks`)**  
+> **Execution Status:** **NEW-STATE ARCHITECTURAL SYNTHESIS — LIVE CODEBASE DEPLOYED (owner-tested on-device 2026-11-28 (not itemized); desktop quit registers via `tasks` with a 10s cap, not device-tested)**  
 > **Date:** November 19, 2026  
 
 ---
@@ -55,7 +55,7 @@ Rather than relying on fragile ticking timers that fail when an app is quickly s
 * **Short Tap (< `holdDuration`, default 650ms; slider 400–1200ms, step 50ms): Instant Local Commit**
   - Staged and committed directly to local `.git/objects` as a fast local commit.
   - 100% offline-safe; zero network overhead.
-  - FAB turns **🔵 Blue ("Committed Locally / Safe to Exit")** with a crisp single haptic vibration (`40ms` on mobile touch; desktop mouse fallback omits vibration).
+  - FAB turns **🔵 Blue ("Committed Locally / Safe to Exit")** with a crisp single haptic vibration (`40ms` on mobile touch; desktop mouse fallback omits vibration) when `commit()` reports `"committed"` (or `"nothing-to-commit"` with `canPush() === true`); stays **🟠 Orange (`dirty`)** if edits arrived during the commit or on `"skipped"`/error (Notice on user tap only), and resets to **⚪ Idle** (or stays **🟢 Green**) if `"nothing-to-commit"` with `!canPush()`.
 * **Long Press / Hold ($\ge$ `holdDuration`, default 650ms): Full Gold-Standard Sync**
   - Sequentially executes via `obsidian-git`'s serial `promiseQueue.addTask` (no sync timeout guard; `isSyncing` is always cleared in `finally`, while only the `obsidian-git:push` command fallback uses a 1500ms timeout): **Commit Local (1st) $\to$ Pull Remote (2nd) $\to$ Push Combined (3rd)**.
   - FAB pulses with accent glow $\to$ dual haptic vibration (`50ms, 50ms, 100ms` on mobile touch) $\to$ spinning sync animation $\to$ **🟢 Green Checkmark** (auto-resets to idle after 2000ms).
@@ -66,7 +66,7 @@ Rather than relying on fragile ticking timers that fail when an app is quickly s
 ### 2.2 Best-Effort Local Exit Commit (Idea I5)
 * When the app is minimized or switched (`document.visibilityState === "hidden"` via `visibilitychange`, registered across platforms alongside `workspace.on("quit")`):
 * Runs a best-effort local commit (or full sync if `exitAction === "sync"`). It completes on app switch/background (observed by the owner) but may be cut short by a swipe-out.
-* Empirical benchmarks (single measurements on Realme RMX3780): an isomorphic-git commit takes ~1,884ms on Android scoped storage, while a Recent Apps swipe-out delivers process termination via SIGKILL in ~657ms. (Desktop ~30ms is an estimate; desktop quit is not device-tested; does not register via `tasks`).
+* Empirical benchmarks (single measurements on Realme RMX3780): an isomorphic-git commit takes ~1,884ms on Android scoped storage, while a Recent Apps swipe-out delivers process termination via SIGKILL in ~657ms. (Desktop ~30ms is an estimate; desktop quit registers via `tasks` with a 10s `Promise.race` timeout cap, not device-tested).
 * If a swipe-out cuts the commit mid-way, `flushActiveEditor()` has already saved note text from RAM to disk (~150ms), and Boot Sync commits the leftovers on next launch (observed recovery: commit `bc06072`).
 * Mobile commits on `visibilitychange` only.
 
