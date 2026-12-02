@@ -1,5 +1,5 @@
 
-### 1\. Research: Getting GitSync Companion into Obsidian's Community Plugins
+# 1\. Research: Getting GitSync Companion into Obsidian's Community Plugins
 
 Supported on Android
 
@@ -47,7 +47,7 @@ No manual file copying or Termux commands required.
 
 Sources: Developer Documentation +2
 
-### 2\. Official submission requirements
+# 2\. Official submission requirements
 
 Obsidian's documented process is:
 
@@ -72,27 +72,6 @@ Official resources:
 * [Plugin submission requirements](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins?utm_source=chatgpt.com)
 
 * [Obsidian Community Directory](https://community.obsidian.md/?utm_source=chatgpt.com)
-
-### clarification 
-
-After setting and working on releases for repo. I want to clarify phase 2 weather I'm right or not , without missing anything.
-
-* Phase 2 — Community directory publication
-
-    Optional for GitHub hosting; needed for official directory discovery
-
-    * Submit GitSync Companion to Obsidian.
-
-    * Pass its automated review.
-
-    * Get it listed in Community Plugins.
-
-    * Install it directly from Obsidian Android.
-
-One additional detail: Obsidian's directory review checks whether the release assets match the committed build. This makes build reproducibility an important requirement, not merely a documentation preference. Developer Documentation
-
-
----
 
 # __
 
@@ -214,7 +193,7 @@ The release preconditions are nearly satisfied:
 
 
 
-# ---
+# __
 
 Obsidian 1.15.1 was the version used during your Android testing.
 
@@ -225,6 +204,27 @@ We made a conservative compatibility adjustment:
 * New `minAppVersion`: `1.15.1`
 
 This makes the declared minimum match the oldest version we have confirmed working. It does not establish that versions 1.13.0–1.15.0 are incompatible; they simply have not been verified.
+
+# clarification 
+
+After setting and working on releases for repo. I want to clarify phase 2 weather I'm right or not , without missing anything.
+
+* Phase 2 — Community directory publication
+
+    Optional for GitHub hosting; needed for official directory discovery
+
+    * Submit GitSync Companion to Obsidian.
+
+    * Pass its automated review.
+
+    * Get it listed in Community Plugins.
+
+    * Install it directly from Obsidian Android.
+
+One additional detail: Obsidian's directory review checks whether the release assets match the committed build. This makes build reproducibility an important requirement, not merely a documentation preference. Developer Documentation
+
+
+---
 
 ### 2\. Changes committed to GitHub
 
