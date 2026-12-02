@@ -96,28 +96,9 @@ One additional detail: Obsidian's directory review checks whether the release as
 
 # __
 
-Worked for 49s
+The central conclusion is consistent: Phase 1 is complete, and Phase 2 is the official Obsidian Community Plugins publication process. GitHub hosting and manual installation do not require Community Plugins approval; official directory listing is needed for discovery and direct installation through Obsidian's Browse interface.
 
-I compared `Assessment check.md` against the project summary and the available prior-conversation context.
-
-The central conclusion is consistent: Phase 1 is complete, and Phase 2 is the official Obsidian Community Plugins publication process. Your attached document also identifies an important distinction that should remain explicit: GitHub hosting and manual installation do not require Community Plugins approval; official directory listing is needed for discovery and direct installation through Obsidian's Browse interface.
-
-There are, however, a few details to reconcile before submitting anything—especially the GitHub release status and the release-build verification requirement.
-
-### 1\. Assessment: attached file versus stored project context
-
-| Subject                   | Attached file                                      | Stored project context                                   | Assessment                                                    |
-| ------------------------- | -------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------- |
-| Intended distribution     | Official Community Plugins directory               | User selected this as the primary long-term distribution | Agrees                                                        |
-| Manual installation       | Available without directory approval               | Already used to install v1.2.0 on Android                | Agrees                                                        |
-| BRAT                      | Optional beta distribution before official listing | Not selected as the primary publication route            | Agrees                                                        |
-| Required repository files | README.md, LICENSE, manifest.json                  | These were part of the earlier release-readiness checks  | Agrees                                                        |
-| Version and release       | Release tag must match manifest version            | v1.2.0 is the intended release version                   | Agrees                                                        |
-| Release assets            | main.js, manifest.json, optional styles.css        | Release workflow is configured to attach all three       | Agrees                                                        |
-| Automated review          | Required before directory listing                  | Phase 2 has not started                                  | Agrees                                                        |
-| Build reproducibility     | Release assets should match the committed build    | CI run #14 passed generated-bundle comparison            | Agrees, but this must also be verified for the actual release |
-
-### Important correction to the attached document
+### Important correction
 
 The file describes the submission process as signing in to the Community Directory, connecting GitHub, and submitting the repository. That overall description is consistent with the current official process.
 
@@ -166,43 +147,11 @@ It performs these checks:
 
 * Creates a draft GitHub release with `main.js`, `manifest.json` and `styles.css`.
 
-This is a good release design. CI run #14 was already recorded as successful in the project context.
-
-The build-reproducibility safeguard is therefore implemented. One qualification: the official submission requirements I checked do not explicitly describe a particular build-reproducibility test as a separate mandatory checklist item. It is nevertheless important evidence of release integrity.
-
-### 3\. Additional requirements missing from the attached checklist
-
-Your document captures the main submission sequence, but it does not contain the entire current submission policy.
-
-Three areas need attention:
-
-A. Network-use disclosure
-
-Obsidian requires the README to clearly disclose network use, including which remote services are used and why. GitSync Companion delegates synchronization to Obsidian Git, so the README should explain that remote Git operations use the remote configured by the user through Obsidian Git.
-
-The README currently describes synchronization and network-related behavior, but its disclosure could be more explicit. Developer Documentation
-
-B. Minimum Obsidian version
-
-The manifest currently specifies `minAppVersion: 1.13.0`. Obsidian requires this to represent the minimum version actually supported by the plugin—not merely a version that appears in the manifest. Developer Documentation
-
-C. Testing documentation
-
-The README currently says:
-
-> v1.2.0 — owner-tested on one Android phone (not itemized); desktop `quit` handling is untested.
-
-That wording should be revisited now that you have confirmed the Android acceptance tests and compatibility checks passed. We should document the verified Android testing without claiming untested desktop behavior.
-
-The README already discloses the use of Obsidian Git's internal, undocumented interfaces and the resulting compatibility risk. That is worth retaining.
+The build-reproducibility safeguard is implemented.
 
 ### 4\. Correct Phase 2 execution sequence
 
-The current official process is:
-
-* Finish pre-submission repository checks
-
-    Resolve the README disclosures and verify the minimum supported Obsidian version.
+The current official process can be:
 
 * Publish GitHub release `1.2.0`
 
@@ -246,13 +195,6 @@ Official references:
 | Phase 2 — Directory submission                     |        |
 | Phase 2 — Automated review and publication         |        |
 
-My assessment: Your attached file is substantially correct. It does not need to be replaced, but the additional requirements and the updated account of Android testing should be incorporated into our execution checklist.
-
-### One detail I need before finalizing the pre-submission changes
-
-What exact Obsidian app version was installed when you passed the Android tests? This matters because the manifest's `1.13.0` minimum needs to be justified independently of the fact that the current installation works.
-
-I will keep the repository on `main` and will not create an unnecessary branch.
 
 The release preconditions are nearly satisfied:
 
@@ -266,8 +208,78 @@ The release preconditions are nearly satisfied:
 | Working tree                        | Clean                               |
 | Current branch                      | main, synchronized with origin/main |
 
-The release workflow also checks `package-lock.json`'s root package version (`packages[""].version`). That specific value wasn't printed in your output, so verify it before creating the tag.
 
 
  the lock-root version is `1.2.0` and both commit hashes matches as well, we can create the annotated `1.2.0` tag at the verified `main` commit and push only that tag. No branch creation or branch push is needed.
+
+
+
+# ---
+
+Obsidian 1.15.1 was the version used during your Android testing.
+
+We made a conservative compatibility adjustment:
+
+* Previous `minAppVersion`: `1.13.0`
+
+* New `minAppVersion`: `1.15.1`
+
+This makes the declared minimum match the oldest version we have confirmed working. It does not establish that versions 1.13.0–1.15.0 are incompatible; they simply have not been verified.
+
+### 2\. Changes committed to GitHub
+
+* Updated `minAppVersion` to `1.15.1`.
+
+* Kept plugin version at `1.2.0`.
+
+* Kept the plugin ID and other metadata unchanged.
+
+
+### 3\. Release readiness: one important workflow detail
+
+The release workflow is configured to:
+
+* Run when a version tag is pushed.
+
+* Validate the version.
+
+* Run TypeScript checks.
+
+* Build the plugin.
+
+* Verify the generated `main.js`.
+
+* Generate artifact attestations.
+
+* Create a draft GitHub release with the three plugin files.
+
+That final draft must be manually published. Obsidian's submission process requires an actual GitHub release with downloadable assets, not merely a draft. Developer Documentation +1
+
+
+### 4\. Current Phase 2 status
+
+| Task                                    | Status |
+| --------------------------------------- | ------ |
+| Review official submission requirements |        |
+| README network disclosure               |        |
+| Android testing documentation           |        |
+| Minimum Obsidian version adjustment     |        |
+| GitHub release tag 1.2.0                |        |
+| Release workflow execution              |        |
+| Publish draft release                   |        |
+| Community Directory submission          |        |
+| Automated review and publication        |        |
+
+
+### 5\. Next operation
+
+The next operation is to create and push the exact tag:
+
+`1.2.0`
+
+This will trigger the release workflow. Once its checks pass, we can publish the resulting draft and proceed to the Community Directory submission.
+
+Official submission reference: [Obsidian — Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin?utm_source=chatgpt.com).
+
+Phase 1 remains complete. Phase 2 is now actively underway, with repository preparation committed and release creation as the next gate.
 
