@@ -253,3 +253,21 @@ My assessment: Your attached file is substantially correct. It does not need to 
 What exact Obsidian app version was installed when you passed the Android tests? This matters because the manifest's `1.13.0` minimum needs to be justified independently of the fact that the current installation works.
 
 I will keep the repository on `main` and will not create an unnecessary branch.
+
+The release preconditions are nearly satisfied:
+
+| Check                               | Result                              |
+| ----------------------------------- | ----------------------------------- |
+| manifest.json version               | 1.2.0                               |
+| package.json version                | 1.2.0                               |
+| package-lock.json top-level version | 1.2.0                               |
+| Local 1.2.0 tag                     | Absent                              |
+| Remote 1.2.0 tag                    | No result; appears absent           |
+| Working tree                        | Clean                               |
+| Current branch                      | main, synchronized with origin/main |
+
+The release workflow also checks `package-lock.json`'s root package version (`packages[""].version`). That specific value wasn't printed in your output, so verify it before creating the tag.
+
+
+ the lock-root version is `1.2.0` and both commit hashes matches as well, we can create the annotated `1.2.0` tag at the verified `main` commit and push only that tag. No branch creation or branch push is needed.
+
