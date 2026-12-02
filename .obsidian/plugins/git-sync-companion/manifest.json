@@ -2,8 +2,8 @@
   "id": "git-sync-companion",
   "name": "GitSync Companion",
   "version": "1.2.0",
-  "minAppVersion": "0.15.0",
-  "description": "Dual-action floating sync controller and lifecycle sentry for Obsidian Git on mobile. Tap for 30ms local commit, hold for full Gold-Standard remote sync.",
+  "minAppVersion": "1.13.0",
+  "description": "Commit vault changes locally with a tap or run a full Obsidian Git synchronization with a hold.",
   "author": "anonymous5-coder",
   "authorUrl": "https://github.com/anonymous5-coder",
   "isDesktopOnly": false
