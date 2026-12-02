@@ -1,5 +1,4 @@
 
-
 Reopening Obsidian and Boot Sync.
 
 Failure handling when GitHub is unavailable.
