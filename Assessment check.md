@@ -235,7 +235,7 @@ GitHub Actions run [47053773046](https://github.com/anonymous5-coder/git-sync-co
 
 ### 5.9 Work Package 7 — residual preview-warning remediation and next-stage test route
 
-**Authorization:** WP7 was authorized on 3 December 2026. This section defines the bounded scope; it is not evidence that remediation or its verification has already completed.
+**Authorization and status:** WP7 was authorized on 3 December 2026. Source remediation and automated CI verification are complete; a fresh Community Plugin preview against the resulting `main` commit remains pending.
 
 **Implementation and automated verification — completed 3 December 2026; fresh preview pending**
 - `src/obsidianGitAdapter.ts` blob: `c00396f8d749fe580055273c02eb8f91d009168d`; enqueue-time exceptions are normalized to `Error` objects without swallowing them.
@@ -245,13 +245,13 @@ GitHub Actions run [47053773046](https://github.com/anonymous5-coder/git-sync-co
 - Actions run [47062630882](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47062630882) completed successfully. All verify steps passed: package/manifest version validation, `npm ci`, TypeScript type-check, production build, artifact upload, generated-bundle commit, and bundle consistency.
 - No Android/desktop runtime tests, release/tag changes, or Community Directory publication were performed. Scanner clearance is not yet confirmed; the post-WP7 preview is pending.
 
-**Implementation scope**
-1. **Workspace event boundaries:** replace the three `as any` casts used for the editor-change and Obsidian Git workspace events with a narrowly typed event-registration boundary. Keep the exact event names, callbacks, registration lifetime, and callback behavior.
-2. **Active Markdown view:** remove the two `as any` casts around the active view's optional save operation. Use an explicit runtime guard for the callable save method and preserve awaiting the save before Git actions.
-3. **Persisted settings:** treat the value returned by `loadData()` as untrusted `unknown`; verify it is a non-array record; validate the six setting fields and FAB position; retain defaults and the existing v1.1.0 migrations for `autoSyncOnExit` and `bootAutoRecovery`. Invalid/missing fields must fall back independently to defaults rather than contaminating the settings object.
-4. **Adapter rejection boundary:** ensure a synchronous exception thrown while enqueueing is rejected as an `Error`. If the thrown value is not already an `Error`, wrap it while retaining a useful message. Do not swallow failures or alter queue completion semantics.
-5. **Logging review:** remove only informational `console.log` calls that do not materially aid diagnosis. Retain meaningful `console.warn` and `console.error` paths. Do not replace logging with another noisy mechanism merely to satisfy the scanner.
-6. **Verification:** inspect the complete diff; run the repository's prescribed Actions workflow; verify the generated `main.js` is committed and consistent; then obtain a fresh Community Plugin branch preview against the exact resulting commit. Reconcile the warning groups by their underlying source expressions, not by raw count. If a warning cannot be safely resolved without changing behavior, document the reason rather than suppressing it.
+**Implemented scope and verification gate**
+1. **Workspace event boundaries — implemented:** replaced the three `as any` casts used for the editor-change and Obsidian Git workspace events with a narrowly typed event-registration boundary. The exact event names, callbacks, registration lifetime, and callback behavior remain unchanged.
+2. **Active Markdown view — implemented:** replaced the two `as any` casts around the active view's optional save operation with an explicit runtime guard for the callable save method; the save is still awaited before Git actions.
+3. **Persisted settings — implemented:** `loadData()` is treated as untrusted `unknown`; the value must be a non-array record; all six settings and FAB position are validated; defaults and the existing v1.1.0 migrations for `autoSyncOnExit` and `bootAutoRecovery` are retained. Invalid/missing fields fall back independently to defaults.
+4. **Adapter rejection boundary — implemented:** synchronous exceptions thrown while enqueueing are rejected as an `Error`; non-`Error` thrown values are wrapped while retaining a useful message. Failures are not swallowed and queue completion semantics are unchanged.
+5. **Logging review — implemented:** removed the eight informational `console.log` calls identified by the baseline preview. Meaningful `console.warn` and `console.error` paths remain; no replacement logging noise was introduced.
+6. **Verification — partially complete:** the complete source changes were inspected; Actions run [47062630882](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47062630882) passed all verification steps; generated `main.js` is committed and matches the build. The fresh Community Plugin branch preview against exact `main` head `eedb4e52ae55c9d548a595911f53c769352568cc` remains outstanding. Reconcile warnings by underlying source expressions, not raw count; document any warning that cannot safely be resolved rather than suppressing it.
 
 **Explicit non-goals and invariants**
 - No change to Obsidian Git ownership, queue ordering, action calls/options, sync semantics, Boot Sync timing/preflight, FAB tap/hold/drag behavior, exit/background behavior, settings defaults/migrations, or state transitions.
