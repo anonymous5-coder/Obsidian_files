@@ -97,7 +97,7 @@ The original findings below come from the completed dashboard preview review for
 | Console logging in `src/main.ts` | **Reviewed — retained** | The eight informational `console.log` calls were retained because they provide operational diagnostics for plugin load, lifecycle actions, commit/sync triggers, Boot Sync, and unload. Error logs remain. Revisit only if the review tool requires a specific logging policy or a replacement diagnostic mechanism is established. |
 | Unused catch bindings `e` and `vErr` | **Resolved — Work Package 1** | Converted all eight unused catch bindings to optional catch bindings (`catch {}`). The catch blocks remain empty and their best-effort semantics were not changed. The empty-catch behavior is still a separate Work Package 4 investigation. |
 | Deprecated `setDynamicTooltip()` in `src/settings.ts` | **Deferred — not changed** | The call remains in place. Removing it without confirming the supported replacement and user-visible slider feedback could reduce settings usability. Verify the current Obsidian API behavior before changing it. |
-| `any`, unsafe calls/member access/assignments/returns around Obsidian Git and workspace APIs | **High-priority investigation; controlled refactor** | The plugin depends on undocumented/internal Obsidian Git interfaces: `promiseQueue`, `gitActions.commit`, `gitActions.commitAndSync`, and `gitManager` methods. Introduce a narrow adapter boundary using `unknown`, explicit interfaces, and runtime shape checks. Validate actual callback/result shapes before narrowing. Do not pretend undocumented APIs are officially typed, cast arbitrary data into success results, change queue behavior, or change the action sequence. |
+| `any`, unsafe calls/member access/assignments/returns around Obsidian Git and workspace APIs | **Partially resolved — Work Package 2 complete; residual casts remain** | WP2 (authorized and completed 3 December 2026) adds `src/obsidianGitAdapter.ts`, isolating `app.plugins.getPlugin("obsidian-git")`, `promiseQueue`, `gitActions.commit`, `gitActions.commitAndSync`, and `gitManager.status/canPush` behind narrow interfaces and runtime checks. `src/main.ts` no longer directly accesses `gitPlugin`, `promiseQueue`, `gitActions`, or `gitManager`; action options, queue serialization, source flags, and result-state handling were preserved. The adapter treats action results as `unknown`, validates the repository status arrays, and accepts `canPush()` only when it returns a boolean. The inspected upstream Obsidian Git 2.44.0 implementation invokes the optional queue completion callback with `undefined` after a task rejection; the adapter preserves that result as an unconfirmed outcome, never success. The custom workspace event-name casts and separate editor/MarkdownView casts remain outside WP2 and require separate assessment. The installed Obsidian Git version on the user's device remains unverified; these internal interfaces are version-sensitive. |
 | Promise returned where a void callback is expected; unhandled/fire-and-forget promise warnings | **High-priority async audit** | Audit every reported call site, including quit handling, layout-ready handling, FAB touch/mouse callbacks, settings persistence, and command callbacks. Decide explicitly whether each promise is awaited, returned to an API that supports it, or intentionally detached with rejection handling. Preserve the 10-second quit wait, lifecycle behavior, and existing error/notice semantics. A bare `void` must not be used merely to silence a warning if rejection remains unhandled. |
 | Empty catch blocks | **High-priority behavior review** | Review each site separately: active-editor save, `canPush()`, Git status/preflight, event refresh, and optional vibration. For best-effort optional operations, document why failure is intentionally non-fatal; where failure affects a user-visible result or state decision, handle it explicitly. Do not replace all empty catches with generic logging or allow optional failures to break exit/background handling. |
 | Legacy `PluginSettingTab` without `getSettingDefinitions()` | **Optional feature enhancement; not a release blocker** | This means the settings are not discoverable through Obsidian's settings search. Investigate the declarative settings API and its compatibility requirements separately. Do not migrate the settings UI as part of warning cleanup unless the resulting settings definitions preserve every current control, default, description, and callback. |
@@ -119,21 +119,21 @@ The following are acceptance constraints for any later remediation. They are not
 
 ### 5.3 Controlled remediation plan
 
-**Status: Work Packages 0 and 1 complete; Work Packages 2–6 remain planned and have not started. Work Package 1 was authorized and completed on 3 December 2026. No higher-risk refactor has been performed.**
+**Status: Work Packages 0–2 complete; Work Packages 3–6 remain planned and have not started. Work Package 1 and Work Package 2 were separately authorized and completed on 3 December 2026.**
 
 | Order | Work package | Scope | Required evidence / exit gate |
 | :---: | :--- | :--- | :--- |
 | 0 | Freeze baseline | **Complete** | Captured preview baseline `e643823`; verified live `main` before editing. Current post-work baseline is recorded in §5.6. |
 | 1 | Safe mechanical cleanup | **Complete with documented deferrals** | Implementation commit `8be0ef3a3b7cd59b10ff62f191ae1ab273c5fa02`; Actions-generated bundle commit `dab93cbfac7b3d1ccb8b3918f1f6955942451642` (current `main` head). Removed `builtin-modules` using an equivalent Node.js 20 built-in module filter; removed its package/lock entries; converted eight unused catch bindings to `catch {}`. Retained eight operational logs and `setDynamicTooltip()` pending evidence. CI run [47051001391](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47051001391) passed all steps, including `npm ci`, TypeScript checking, production build, and committed-bundle verification. |
-| 2 | Obsidian Git adapter and type boundary | **Not started** | Requires a separately reviewed adapter design and runtime-shape validation. Preserve queue/action semantics. |
+| 2 | Obsidian Git adapter and type boundary | **Complete** | Added `src/obsidianGitAdapter.ts`; routed local commit, commit-and-sync, Boot Sync status/preflight, and refs-change `canPush()` checks through runtime-validated `unknown` boundaries. Preserved the queue and action calls, options, source flags, and success-state rules. Commits: adapter `eacc641640409947febc6415569a87605a44f3f9`; integration `35ebf919a991620d60ef34a219a2de81142b0901`; TypeScript narrowing correction `3153506e463140ee5f0a78f3da4918fce10ca8be`; final source-boundary note `c6af318c061548b3dd7101f76ed092b679fc8bfa`. The final build run [47051999580](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47051999580) passed dependency installation, TypeScript type-check, production build, bundle upload, generated-bundle commit, and committed-bundle verification. Generated bundle commit: `bbab901d74b69d1f09cb08df258b68a9a4b2b022`. Android runtime regression tests were not rerun. |
 | 3 | Async lifecycle and callback audit | **Not started** | Resolve promise warnings by call site; make detached work rejection-safe; retain quit timeout and lifecycle semantics. |
 | 4 | Empty-catch audit | **Not started** | Classify each catch as intentionally best-effort or requiring explicit handling. |
 | 5 | Optional settings/CSS modernization | **Not started** | Evaluate declarative settings search support and CSS cascade alternatives only with compatibility and visual evidence. |
-| 6 | Verification and review | **Partially complete for WP1 only** | WP1 CI passed. A new directory preview review and Android regression pass have not been performed. Repeat relevant verification after later work packages; no release/tag/publication action is authorized. |
+| 6 | Verification and review | **Partially complete for WP1–WP2** | WP1 and WP2 automated builds passed; WP2 final run [47051999580](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47051999580) passed type-check, production build, and generated-bundle consistency. A new directory preview review and Android regression pass have not been performed. Repeat relevant verification after later work packages; no release/tag/publication action is authorized. |
 
 ### 5.4 Required regression verification
 
-The following Android behaviors were previously reported by the user as passing on Obsidian 1.15.1 with Obsidian Git installed. They were **not rerun for Work Package 1**; the changes in that package were mechanical and CI-verified, not device-regression-tested. Re-run these checks after behavior-sensitive changes:
+The following Android behaviors were previously reported by the user as passing on Obsidian 1.15.1 with Obsidian Git installed. They were **not rerun for Work Package 1 or Work Package 2**. WP1 and WP2 passed their applicable automated CI checks, but no device-regression test was performed for either package. Re-run these checks after behavior-sensitive changes:
 
 - Offline local commit.
 - Full remote sync.
@@ -151,7 +151,7 @@ Also verify desktop quit handling if it is included in the changed code. These a
 
 - Repository: `anonymous5-coder/git-sync-companion`.
 - Continue on existing `main`; **do not create another branch**.
-- Work Package 1 changes recorded here were authorized and completed on `main`. This does **not** authorize Work Packages 2–6; obtain a separate explicit go-ahead before beginning another source-change package.
+- Work Package 1 and Work Package 2 changes recorded here were separately authorized and completed on the existing `main` branch. Work Packages 3–6 still require a separate explicit go-ahead before source changes begin.
 - Complete and review the plan before implementing each separately authorized work package. Use small, reviewable commits and inspect each diff.
 - Do not modify the published `1.2.0` tag or release assets in place. Any future release correction requires a separately approved version/tag/release procedure.
 - Keep the Community Directory entry in Draft until the published release is eligible and the user explicitly authorizes publication.
@@ -161,7 +161,8 @@ Also verify desktop quit handling if it is included in the changed code. These a
 
 | File | Current `main` blob SHA at assessment time |
 | :--- | :--- |
-| `src/main.ts` | `bbfbcee1fc729df10a37abfdd18d08d814ad4c13` |
+| `src/main.ts` | `022aa3304d09ecf9366f395edd50a13e2458a8c5` |
+| `src/obsidianGitAdapter.ts` | `6e0239c650071bc28c1911d7509b2d4ab958ba4f` |
 | `src/settings.ts` | `e417b5a4e4f69e1189864ceda31c4e647dbc3f59` |
 | `src/types.ts` | `109f2971ad3fce060a9875f0031ed45b9c59b8f1` |
 | `manifest.json` | `467e787ff4b247e6e517bf091f7dcf68709485f9` |
@@ -169,7 +170,7 @@ Also verify desktop quit handling if it is included in the changed code. These a
 | `styles.css` | `90970503b9893ede12009881d5172aef58972516` |
 | `esbuild.config.mjs` | `c99d75f496279a5a17fd7465ada553337021193b` |
 | `package-lock.json` | `ae6e468874f841ad7ce40695f14e56ca4f3a1de2` |
-| `main.js` | `47bdafff8b914da530c551e8af324d1bb9191630` |
+| `main.js` | `19fcc22dddeeaaab769218c88ab3ab08132feaaf` |
 
 **Assessment updated:** 3 December 2026  
-**Assessment scope:** Review snapshot, Work Package 1 implementation and CI verification, and remaining remediation handoff.
+**Assessment scope:** Review snapshot, Work Packages 1–2 implementation and CI verification, and remaining remediation handoff.
