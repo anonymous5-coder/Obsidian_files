@@ -54,7 +54,7 @@ When a version tag (`1.2.0`) is pushed, the workflow automatically:
 ## 4. Phase Execution Status
 
 * **Phase 1 — Release Readiness & Android Validation:** Complete
-* **Phase 2 — Community Directory Submission & Review:** In Progress (Tag `1.2.0`, GitHub Release `1.2.0`, and directory submission are complete; autonomous Obsidian review check did not accept it as publicly acceptable)
+* **Phase 2 — Community Directory Submission & Review:** In Progress (Tag `1.2.0`, GitHub Release `1.2.0`, and directory submission are complete; the published-release review remains failed, while the latest `main` preview has no blocking errors)
 
 | Phase 2 Milestone                                                  | Status                                                                                                                            |
 | :----------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
