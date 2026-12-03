@@ -32,8 +32,6 @@ There are three ways to distribute **GitSync Companion**:
 | Manifest description                               | Complete       | Under 250 characters, ends with a period, contains no emoji         |
 | Working tree & branch sync                         | Complete       | Working tree clean; `main` synchronized with `origin/main`          |
 | Release workflow (`.github/workflows/release.yml`) | Complete       | Configured and verified                                             |
-| Git tag `1.2.0`                                    | Complete       | Tagged, but obsidian review failed                                  |
-| GitHub Release `1.2.0`                             | Complete       | Created but obsidian review failed                                  |
 
 > **Note on `minAppVersion` (`1.15.1`):** Setting `minAppVersion` to `1.15.1` aligns the declared minimum with the oldest version confirmed working during Android testing. Versions `1.13.0`–`1.15.0` are not known to be incompatible, only untested.
 
@@ -49,26 +47,22 @@ When a version tag (`1.2.0`) is pushed, the workflow automatically:
 5. Generates artifact attestations.
 6. Creates a **draft** GitHub Release attaching `main.js`, `manifest.json`, and `styles.css`.
 
-> **Important Workflow Note:** The workflow produces a **draft** release. You must manually publish the draft release on GitHub before submitting to the Community Directory, as Obsidian requires a published release with downloadable assets.
+> **Workflow Reminder:** Because the workflow generates a **draft** release, manual publication on GitHub is required before submitting to the Community Directory so Obsidian can fetch downloadable release assets.
 
 ---
 
 ## 4. Phase Execution Status
 
 * **Phase 1 — Release Readiness & Android Validation:** Complete
-* **Phase 2 — Community Directory Publication:** In Progress (Repository prep committed; tag & release creation done but autonomous obsidian review failed)
+* **Phase 2 — Community Directory Submission & Review:** In Progress (Tag `1.2.0`, GitHub Release `1.2.0`, and directory submission are complete; blocked on passing the autonomous Obsidian review check for public listing)
 
-| Phase 2 Milestone                                                  | Status                                                                                             |
-| :----------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
-| Review official Obsidian submission requirements                   | Complete                                                                                           |
-| README network disclosure & Android testing documentation          | Complete                                                                                           |
-| Minimum Obsidian version adjustment (`1.15.1`)                     | Complete (Committed to `main`)                                                                     |
-| Create and push exact Git tag `1.2.0`                              | **Next Action**                                                                                    |
-| Execute automated release workflow & verify checks                 | Ongoing (keeps failing from last 3 pass)                                                           |
-| Manually publish the draft GitHub Release `1.2.0`                  | Complete                                                                                           |
-| Connect GitHub & submit repository in Obsidian Community Directory | Complete                                                                                           |
-| Resolve automated review feedback & confirm directory listing      | Pending (git review 3 times but failed, 1 pass with release and last 2 pass as main branch review) |
-|                                                                    |                                                                                                    |
+| Phase 2 Milestone                                                  | Status                                                                                                                                   |
+| :----------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| Create and push exact Git tag `1.2.0`                              | Complete                                                                                                                                 |
+| Run automated release workflow & verify build checks               | Complete                                                                                                                                 |
+| Manually publish GitHub Release `1.2.0`                            | Complete                                                                                                                                 |
+| Connect GitHub & submit repository in Obsidian Community Directory | Complete                                                                                                                                 |
+| Pass autonomous Obsidian review check for public directory listing | **Blocked / Pending** (Failed automated review acceptance across 3 review runs: 1 release-level check and 2 `main`-branch review checks) |
 
 ---
 
