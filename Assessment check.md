@@ -77,7 +77,7 @@ When a version tag (`1.2.0`) is pushed, the workflow automatically:
 
 ---
 
-## 5. Latest Review Snapshot — 3 December 2026
+## 5. Review Snapshot & Remediation Tracking — 3 December 2026
 
 **Latest reviewed ref:** `main`  
 **Latest preview commit:** `e64382396e0433685b7fefc2a9e8cff61a96f283`  
@@ -87,16 +87,16 @@ When a version tag (`1.2.0`) is pushed, the workflow automatically:
 **Directory listing state:** Draft; not publicly visible.  
 **Important distinction:** The latest preview result does not retroactively change the published release `1.2.0` review. The release dashboard still reports the earlier release-level failure. Do not describe the published release as accepted or the plugin as publicly listed.
 
-### 5.1 Findings classified against current `main`
+### 5.1 Review findings and remediation status
 
-The findings below are taken from the completed dashboard review for `e643823` and cross-checked against the current repository files. Warning groups overlap: several TypeScript warnings point to the same `any`-typed Obsidian Git integration expressions, so their counts must not be treated as independent defects.
+The original findings below come from the completed dashboard preview review for `e643823` and were cross-checked against the source at that baseline. Work Package 1 has since been applied to `main`; the statuses below distinguish resolved findings from intentionally retained or deferred warnings. Warning groups overlap and must not be counted as independent defects.
 
 | Finding | Classification | Assessment / safe direction |
 | :--- | :--- | :--- |
-| `builtin-modules` dependency in `package.json:22` and `esbuild.config.mjs` | **Low-risk cleanup candidate** | Replace with Node's built-in module list (for example, `builtinModules` from `node:module`) only after confirming the configured Node/runtime and TypeScript module interop. Preserve the exact external-module list generated for esbuild. |
-| Console logging in `src/main.ts` | **Low-risk, selective cleanup** | Review each log individually. Remove routine lifecycle/debug noise only where it has no diagnostic value. Retain actionable error reporting and useful failure context. Do not globally strip logs. |
-| Unused catch bindings `e` and `vErr` | **Safe cleanup candidate** | Where the caught value is genuinely unused, use an optional catch binding. Keep the catch itself if it intentionally protects best-effort behavior. |
-| Deprecated `setDynamicTooltip()` in `src/settings.ts` | **Low-risk cleanup candidate** | Remove the deprecated call after confirming the current Obsidian slider displays its value inline. Do not alter slider limits, default value, or change handler. |
+| `builtin-modules` dependency in `package.json` and `package-lock.json` | **Resolved — Work Package 1** | Replaced with Node.js 20's native `node:module` `builtinModules`; preserved the previous package's exclusion of underscore-prefixed names, subpaths, and `sys`, plus sorting. Removed the dependency from both package manifests. `npm ci`, type-check, production build, and bundle verification passed in Actions run [47051001391](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47051001391). |
+| Console logging in `src/main.ts` | **Reviewed — retained** | The eight informational `console.log` calls were retained because they provide operational diagnostics for plugin load, lifecycle actions, commit/sync triggers, Boot Sync, and unload. Error logs remain. Revisit only if the review tool requires a specific logging policy or a replacement diagnostic mechanism is established. |
+| Unused catch bindings `e` and `vErr` | **Resolved — Work Package 1** | Converted all eight unused catch bindings to optional catch bindings (`catch {}`). The catch blocks remain empty and their best-effort semantics were not changed. The empty-catch behavior is still a separate Work Package 4 investigation. |
+| Deprecated `setDynamicTooltip()` in `src/settings.ts` | **Deferred — not changed** | The call remains in place. Removing it without confirming the supported replacement and user-visible slider feedback could reduce settings usability. Verify the current Obsidian API behavior before changing it. |
 | `any`, unsafe calls/member access/assignments/returns around Obsidian Git and workspace APIs | **High-priority investigation; controlled refactor** | The plugin depends on undocumented/internal Obsidian Git interfaces: `promiseQueue`, `gitActions.commit`, `gitActions.commitAndSync`, and `gitManager` methods. Introduce a narrow adapter boundary using `unknown`, explicit interfaces, and runtime shape checks. Validate actual callback/result shapes before narrowing. Do not pretend undocumented APIs are officially typed, cast arbitrary data into success results, change queue behavior, or change the action sequence. |
 | Promise returned where a void callback is expected; unhandled/fire-and-forget promise warnings | **High-priority async audit** | Audit every reported call site, including quit handling, layout-ready handling, FAB touch/mouse callbacks, settings persistence, and command callbacks. Decide explicitly whether each promise is awaited, returned to an API that supports it, or intentionally detached with rejection handling. Preserve the 10-second quit wait, lifecycle behavior, and existing error/notice semantics. A bare `void` must not be used merely to silence a warning if rejection remains unhandled. |
 | Empty catch blocks | **High-priority behavior review** | Review each site separately: active-editor save, `canPush()`, Git status/preflight, event refresh, and optional vibration. For best-effort optional operations, document why failure is intentionally non-fatal; where failure affects a user-visible result or state decision, handle it explicitly. Do not replace all empty catches with generic logging or allow optional failures to break exit/background handling. |
@@ -119,21 +119,21 @@ The following are acceptance constraints for any later remediation. They are not
 
 ### 5.3 Controlled remediation plan
 
-**Status: Planning only. No plugin source changes have been authorized or made by this assessment.**
+**Status: Work Packages 0 and 1 complete; Work Packages 2–6 remain planned and have not started. Work Package 1 was authorized and completed on 3 December 2026. No higher-risk refactor has been performed.**
 
 | Order | Work package | Scope | Required evidence / exit gate |
 | :---: | :--- | :--- | :--- |
-| 0 | Freeze baseline | Record current `main` commit, file SHAs, review snapshot, and current behavior invariants. | Baseline captured; no uncommitted or unreviewed source edits assumed. |
-| 1 | Safe mechanical cleanup | Replace `builtin-modules` safely; remove unused catch bindings; remove deprecated slider tooltip call; selectively review routine logs. | Build/type-check passes; generated bundle reproducible; no behavior changes in diff. |
-| 2 | Obsidian Git adapter and type boundary | Define minimal internal interfaces around plugin lookup, queue, actions, manager, and result variants. Treat unknown runtime values as untrusted until validated. | Adapter handles missing/incompatible APIs and known result variants without unsafe success assumptions; no changes to queue/action semantics. |
-| 3 | Async lifecycle and callback audit | Resolve promise warnings by call site; make detached work rejection-safe; retain quit timeout and lifecycle semantics. | No unhandled rejections; quit/background behavior and FAB actions remain consistent; failures remain observable where appropriate. |
-| 4 | Empty-catch audit | Classify each catch as intentionally best-effort or requiring explicit handling. | Every retained silent catch has a documented rationale; meaningful failures cannot be silently misreported as success. |
-| 5 | Optional settings/CSS modernization | Separately evaluate declarative settings search support and CSS cascade alternatives. | Only proceed if compatibility and visual behavior are verified; otherwise retain current implementation and document rationale. |
-| 6 | Verification and review | Build, type-check, inspect diff, run available automated checks, and request a new preview review. | All checks recorded; preview has no blocking errors; warning changes explained; no release/tag/publication action taken without separate authorization. |
+| 0 | Freeze baseline | **Complete** | Captured preview baseline `e643823`; verified live `main` before editing. Current post-work baseline is recorded in §5.6. |
+| 1 | Safe mechanical cleanup | **Complete with documented deferrals** | Removed `builtin-modules` using an equivalent Node.js 20 built-in module filter; removed its package/lock entries; converted eight unused catch bindings to `catch {}`. Retained eight operational logs and `setDynamicTooltip()` pending evidence. CI run `47051001391` passed all steps and verified the regenerated bundle. |
+| 2 | Obsidian Git adapter and type boundary | **Not started** | Requires a separately reviewed adapter design and runtime-shape validation. Preserve queue/action semantics. |
+| 3 | Async lifecycle and callback audit | **Not started** | Resolve promise warnings by call site; make detached work rejection-safe; retain quit timeout and lifecycle semantics. |
+| 4 | Empty-catch audit | **Not started** | Classify each catch as intentionally best-effort or requiring explicit handling. |
+| 5 | Optional settings/CSS modernization | **Not started** | Evaluate declarative settings search support and CSS cascade alternatives only with compatibility and visual evidence. |
+| 6 | Verification and review | **Partially complete for WP1 only** | WP1 CI passed. A new directory preview review and Android regression pass have not been performed. Repeat relevant verification after later work packages; no release/tag/publication action is authorized. |
 
 ### 5.4 Required regression verification
 
-Before treating a remediation batch as complete, verify the behaviors that were previously user-tested on Android (Obsidian 1.15.1 with Obsidian Git installed):
+The following Android behaviors were previously reported by the user as passing on Obsidian 1.15.1 with Obsidian Git installed. They were **not rerun for Work Package 1**; the changes in that package were mechanical and CI-verified, not device-regression-tested. Re-run these checks after behavior-sensitive changes:
 
 - Offline local commit.
 - Full remote sync.
@@ -144,12 +144,15 @@ Before treating a remediation batch as complete, verify the behaviors that were 
 
 Also verify desktop quit handling if it is included in the changed code. These are prior user-reported successful tests, not tests independently executed by this assessment. Any future test result must be recorded as **user-tested**, **automated**, or **not tested**; do not imply tests were run when they were not.
 
-### 5.5 Execution and release controls
+### 5.5 Assessment maintenance, execution and release controls
+
+**Assessment maintenance workflow for current and future agents:** Treat this file as the durable project handoff. After each authorized work package, fetch the latest file and revise the relevant existing status rows, findings, SHAs, and handoff instructions **in place**. Update or consolidate superseded text instead of appending repeated progress logs or duplicate sections. Add a new section only when durable information cannot fit cleanly into the existing structure. Preserve concise evidence (commit IDs, workflow run links, test status, and unresolved decisions). Re-fetch the file after writing to verify the saved result. Read this file before continuing after a context or quota interruption, then verify the live repository state rather than assuming recorded SHAs are still current.
+
 
 - Repository: `anonymous5-coder/git-sync-companion`.
 - Continue on existing `main`; **do not create another branch**.
-- This assessment update does not authorize plugin source edits, dependency changes, tag movement, version changes, release replacement, release publication, or Community Directory publication.
-- Complete and review the plan before implementing each work package. Use small, reviewable commits and inspect each diff.
+- Work Package 1 changes recorded here were authorized and completed on `main`. This does **not** authorize Work Packages 2–6; obtain a separate explicit go-ahead before beginning another source-change package.
+- Complete and review the plan before implementing each separately authorized work package. Use small, reviewable commits and inspect each diff.
 - Do not modify the published `1.2.0` tag or release assets in place. Any future release correction requires a separately approved version/tag/release procedure.
 - Keep the Community Directory entry in Draft until the published release is eligible and the user explicitly authorizes publication.
 - If quota or context limits interrupt work, the next agent must read this file first, fetch the live repository state again, compare it with this recorded baseline, and continue only from verified current state. Do not assume that this file's recorded SHAs remain current after later changes.
@@ -158,13 +161,15 @@ Also verify desktop quit handling if it is included in the changed code. These a
 
 | File | Current `main` blob SHA at assessment time |
 | :--- | :--- |
-| `src/main.ts` | `896950f41ead7b2e63fa27f33fdd576f255da765` |
+| `src/main.ts` | `bbfbcee1fc729df10a37abfdd18d08d814ad4c13` |
 | `src/settings.ts` | `e417b5a4e4f69e1189864ceda31c4e647dbc3f59` |
 | `src/types.ts` | `109f2971ad3fce060a9875f0031ed45b9c59b8f1` |
 | `manifest.json` | `467e787ff4b247e6e517bf091f7dcf68709485f9` |
-| `package.json` | `5940ff2747d999d3546ba72600656eb3e8e8cc49` |
-| `styles.css` | `90970503b9893ede12009881c5172aef58972516` |
-| `esbuild.config.mjs` | `18ee13fe51ed46e0de90d5a552ef7a385cd340a6` |
+| `package.json` | `f00df252882ee74490847725af69947c1032ce78` |
+| `styles.css` | `90970503b9893ede12009881d5172aef58972516` |
+| `esbuild.config.mjs` | `c99d75f496279a5a17fd7465ada553337021193b` |
+| `package-lock.json` | `ae6e468874f841ad7ce40695f14e56ca4f3a1de2` |
+| `main.js` | `47bdafff8b914da530c551e8af324d1bb9191630` |
 
 **Assessment updated:** 3 December 2026  
-**Assessment scope:** Latest Obsidian directory preview review and warning remediation planning only.
+**Assessment scope:** Review snapshot, Work Package 1 implementation and CI verification, and remaining remediation handoff.
