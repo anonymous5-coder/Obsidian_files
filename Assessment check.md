@@ -119,7 +119,7 @@ The following are acceptance constraints for any later remediation. They are not
 
 ### 5.3 Controlled remediation plan
 
-**Status: Work Packages 0–5 complete; Work Package 6 remains planned. Work Packages 1–5 were separately authorized and completed on 3 December 2026.**
+**Status: Work Packages 0–5 complete; Work Package 6 authorized and partially completed on 3 December 2026. Remote repository and CI verification are complete; authenticated directory preview and real-device regression checks remain outstanding.**
 
 | Order | Work package | Scope | Required evidence / exit gate |
 | :---: | :--- | :--- | :--- |
@@ -129,7 +129,7 @@ The following are acceptance constraints for any later remediation. They are not
 | 3 | Async lifecycle and callback audit | **Complete** | Added `runDetachedTask()` and applied it to detached command, event, visibility, timer, FAB, and settings callbacks. Preserved the 10-second quit wait and 2-second Boot Sync delay; tracked and cleared the Boot Sync timer on unload. Settings-save failures remain rejected by `saveSettings()` and are now reported at the detached callback boundary. CI run [47052744991](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47052744991) passed TypeScript checking, production build, generated-bundle commit, and bundle consistency. Generated bundle commit: `8588f3e6a1ace2f5c0f1571ab1c6bd6bcd0144d2`. Android runtime regression tests were not rerun. |
 | 4 | Empty-catch audit | **Complete** | Audited all eight empty catches in `src/main.ts`; removed silent suppression for editor-save failures, made uncertain Git status checks explicit, prevented refs-check errors from falling through to success UI, and documented optional haptic failures. Source commit: `236b3e5821749383ec79eadaa17cea810713bcef`. Actions run [47053242008](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47053242008) completed successfully. Workflow-generated bundle commit: `cdcb8327ccee6ce7ed1538d1f5c380d609eb9cb3`. |
 | 5 | Optional settings/CSS modernization | **Complete** | Migrated all six settings to declarative `getSettingDefinitions()` render definitions; retained their names, descriptions, controls, defaults, and existing `runDetachedTask` save/error handling. Explicitly typed the return as `SettingDefinitionItem[]`. Removed deprecated `setDynamicTooltip()` because the supported Obsidian API displays slider values inline. Removed all CSS `!important` declarations using scoped compound selectors. Commits: settings migration `9f2f89dc09b19414ed4f9dd095d92ceac46acbe5`, CSS `1219119f4f0a5343172bdd636c622d0efa1996ec`, settings type correction `170beb5a1d0bbaa18267cfa91266b8479e8055bf`. Final Actions run [47053773046](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47053773046) passed all steps. Generated bundle commit: `9e9adea8c74742a97a356ffab8e7ba6372bea4b9`. Android/desktop visual regression checks remain pending. |
-| 6 | Verification and review | **Partially complete for WP1–WP5** | WP1–WP5 automated builds passed. WP5 run [47053773046](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47053773046) completed successfully, including type-check, production build, generated-bundle commit, and committed-bundle consistency. The WP5 visual changes have not been tested on Android or desktop themes. A new directory preview review and Android regression pass have not been performed. No release/tag/publication action is authorized. |
+| 6 | Verification and review | **Partially complete — remote checks passed; device/dashboard gates pending** | WP6 was separately authorized on 3 December 2026. Re-fetched main and confirmed head 9e9adea8c74742a97a356ffab8e7ba6372bea4b9; Actions run [47053773046](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47053773046) has a completed verify job with success for version validation, npm ci, TypeScript, production build, bundle upload, generated-bundle commit, and bundle consistency. Re-fetched current main and tag 1.2.0: current main has declarative settings and modernized CSS, while tag assets still have the old display() settings implementation and CSS !important; tag main.js is 31,100 bytes versus 36,815 bytes on main. Manifest descriptions also differ although both report version 1.2.0. Therefore published 1.2.0 does not contain WP5 changes. No post-WP5 Community Directory preview could be run or verified from the authenticated dashboard in this session; no new preview result is claimed. Android/desktop runtime and visual regression checks remain pending. No tag, release asset, or publication was changed. |
 
 ### 5.4 Required regression verification
 
@@ -151,7 +151,7 @@ Also verify desktop quit handling if it is included in the changed code. These a
 
 - Repository: `anonymous5-coder/git-sync-companion`.
 - Continue on existing `main`; **do not create another branch**.
-- Work Package 1, Work Package 2, Work Package 3, Work Package 4, and Work Package 5 changes recorded here were separately authorized and completed on the existing `main` branch. Work Package 6 remains and requires a separate explicit go-ahead before its review work begins.
+- Work Packages 1–5 were separately authorized and completed on the existing main branch. Work Package 6 was separately authorized and its remote verification work was performed; remaining dashboard and device checks require access to the user's authenticated Community dashboard and actual Obsidian runtimes.
 - Complete and review the plan before implementing each separately authorized work package. Use small, reviewable commits and inspect each diff.
 - Do not modify the published `1.2.0` tag or release assets in place. Any future release correction requires a separately approved version/tag/release procedure.
 - Keep the Community Directory entry in Draft until the published release is eligible and the user explicitly authorizes publication.
@@ -173,4 +173,27 @@ Also verify desktop quit handling if it is included in the changed code. These a
 | `main.js` | `b08004913c7fad34042c6369241ad23ea2d211ce` |
 
 **Assessment updated:** 3 December 2026  
-**Assessment scope:** Review snapshot, Work Packages 1–5 implementation and CI verification, and final verification handoff.
+**Assessment scope:** Review snapshot, Work Packages 1–5 implementation and CI verification, plus WP6 remote verification and outstanding dashboard/device gates.
+
+### 5.7 Work Package 6 — final verification status (3 December 2026)
+
+**Remote repository and CI verification: complete.**
+
+- Re-fetched current plugin files from main. The branch remains on the existing main branch; latest head is generated-bundle commit 9e9adea8c74742a97a356ffab8e7ba6372bea4b9.
+- Re-fetched the published 1.2.0 tag files. Both main and tag manifests/package metadata report version 1.2.0, but the contents are not the same release payload:
+  - Main manifest blob: 467e787ff4b247e6e517bf091f7dcf68709485f9; tag manifest blob: 8fcc8f0c62642d9fa8cdc0673290431a26fa09f5. Their descriptions differ.
+  - Main bundle blob: b08004913c7fad34042c6369241ad23ea2d211ce (36,815 characters); tag bundle blob: 3fc9b360d51f5f88a2518d3d0b382b5b617821f1 (31,100 characters). Current main contains declarative getSettingDefinitions(); tag bundle still contains imperative display().
+  - Main CSS blob: 8eae237fdd68734f9a5e755a1e74aa71df5d45ce; tag CSS blob: 90970503b9893ede12009881d5172aef58972516. Tag CSS still contains !important declarations; current main does not.
+  - package-lock.json blob is unchanged: ae6e468874f841ad7ce40695f14e56ca4f3a1de2.
+- GitHub Actions run [47053773046](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47053773046) was inspected at job/step level. Its verify job completed successfully. Version validation, locked dependency installation, TypeScript type-check, production build, bundle artifact upload, generated-bundle commit, and generated/committed bundle consistency all succeeded.
+- Workflow-run lookup by commit SHA returned no run record; the direct run/job inspection above is the evidence used.
+- **Release consequence:** published tag/release 1.2.0 does not include WP5 settings/CSS changes, even though current main does. Do not claim release assets match current main. No release/tag was altered.
+
+**Outstanding gates — not performed in this session:**
+
+1. Run a fresh Review branch preview scan in the authenticated Obsidian Community developer dashboard against exact commit 9e9adea8c74742a97a356ffab8e7ba6372bea4b9. The previous e643823 preview predates WP1–WP5 and cannot stand in for this scan. The dashboard requires authenticated access unavailable in this session. Record source-code, dependency, and build-verification outcomes separately; preview completion is not publication.
+2. On Android, install/test the current development build or an appropriately versioned release candidate and verify all previously listed regressions, plus settings search, all six controls, persistence after reload, slider value display, and FAB idle/dirty/committed/syncing/success/holding states.
+3. On desktop, verify settings rendering/search, persistence, FAB visibility/interaction, and relevant quit behavior.
+4. Do not use the currently published 1.2.0 release to claim WP5 behavior is installed; its assets are demonstrably older. Any new version/tag/release or publication requires separate explicit authorization.
+
+Official Obsidian guidance confirms that a preview scan can target a branch, tag, or commit SHA without creating a release; warnings do not block submission, but errors do. A release is reviewed separately, and a failed release review is addressed through a new versioned release rather than silently rewriting the old one. See the [preview/review instructions](https://docs.obsidian.md/community-directory/manage-entry) and [submission workflow](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin).
