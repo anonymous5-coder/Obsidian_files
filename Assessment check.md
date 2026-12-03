@@ -54,7 +54,7 @@ When a version tag (`1.2.0`) is pushed, the workflow automatically:
 ## 4. Phase Execution Status
 
 * **Phase 1 — Release Readiness & Android Validation:** Complete
-* **Phase 2 — Community Directory Submission & Review:** In Progress (Tag `1.2.0`, GitHub Release `1.2.0`, and directory submission are complete; the published-release review remains failed, while the latest `main` preview has no blocking errors)
+* **Phase 2 — Community Directory Submission & Review:** In Progress (Tag `1.2.0`, GitHub Release `1.2.0`, and directory submission are complete; the published-release review remains failed. The last recorded preview was against `e643823`, before WP1–WP5; no post-WP5 preview result is verified.)
 
 | Phase 2 Milestone                                                  | Status                                                                                                                            |
 | :----------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
@@ -172,15 +172,12 @@ Also verify desktop quit handling if it is included in the changed code. These a
 | `package-lock.json` | `ae6e468874f841ad7ce40695f14e56ca4f3a1de2` |
 | `main.js` | `b08004913c7fad34042c6369241ad23ea2d211ce` |
 
-**Assessment updated:** 3 December 2026  
-**Assessment scope:** Review snapshot, Work Packages 1–5 implementation and CI verification, plus WP6 remote verification and outstanding dashboard/device gates.
-
 ### 5.7 Work Package 6 — final verification status (3 December 2026)
 
 **Remote repository and CI verification: complete.**
 
 - Re-fetched current plugin files from main. The branch remains on the existing main branch; latest head is generated-bundle commit 9e9adea8c74742a97a356ffab8e7ba6372bea4b9.
-- Re-fetched the published 1.2.0 tag files. Both main and tag manifests/package metadata report version 1.2.0, but the contents are not the same release payload:
+- Re-fetched the published 1.2.0 tag files. Both main and tag manifest versions report 1.2.0, but the contents are not the same release payload:
   - Main manifest blob: 467e787ff4b247e6e517bf091f7dcf68709485f9; tag manifest blob: 8fcc8f0c62642d9fa8cdc0673290431a26fa09f5. Their descriptions differ.
   - Main bundle blob: b08004913c7fad34042c6369241ad23ea2d211ce (36,815 characters); tag bundle blob: 3fc9b360d51f5f88a2518d3d0b382b5b617821f1 (31,100 characters). Current main contains declarative getSettingDefinitions(); tag bundle still contains imperative display().
   - Main CSS blob: 8eae237fdd68734f9a5e755a1e74aa71df5d45ce; tag CSS blob: 90970503b9893ede12009881d5172aef58972516. Tag CSS still contains !important declarations; current main does not.
@@ -197,3 +194,6 @@ Also verify desktop quit handling if it is included in the changed code. These a
 4. Do not use the currently published 1.2.0 release to claim WP5 behavior is installed; its assets are demonstrably older. Any new version/tag/release or publication requires separate explicit authorization.
 
 Official Obsidian guidance confirms that a preview scan can target a branch, tag, or commit SHA without creating a release; warnings do not block submission, but errors do. A release is reviewed separately, and a failed release review is addressed through a new versioned release rather than silently rewriting the old one. See the [preview/review instructions](https://docs.obsidian.md/community-directory/manage-entry) and [submission workflow](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin).
+
+**Assessment updated:** 3 December 2026  
+**Assessment scope:** Review snapshot, Work Packages 1–5 implementation and CI verification, plus WP6 remote verification and outstanding dashboard/device gates.
