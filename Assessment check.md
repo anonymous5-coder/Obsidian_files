@@ -119,7 +119,7 @@ The following are acceptance constraints for any later remediation. They are not
 
 ### 5.3 Controlled remediation plan
 
-**Status: Work Packages 0–5 complete; Work Package 6 authorized and partially completed on 3 December 2026. Remote repository and CI verification are complete; authenticated directory preview and real-device regression checks remain outstanding.**
+**Status: Work Packages 0–5 complete; WP6 remote verification and preview complete; WP7 warning remediation authorized and planned/in progress. Current-build runtime regression testing remains a later gate.**
 
 | Order | Work package | Scope | Required evidence / exit gate |
 | :---: | :--- | :--- | :--- |
@@ -130,6 +130,7 @@ The following are acceptance constraints for any later remediation. They are not
 | 4 | Empty-catch audit | **Complete** | Audited all eight empty catches in `src/main.ts`; removed silent suppression for editor-save failures, made uncertain Git status checks explicit, prevented refs-check errors from falling through to success UI, and documented optional haptic failures. Source commit: `236b3e5821749383ec79eadaa17cea810713bcef`. Actions run [47053242008](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47053242008) completed successfully. Workflow-generated bundle commit: `cdcb8327ccee6ce7ed1538d1f5c380d609eb9cb3`. |
 | 5 | Optional settings/CSS modernization | **Complete** | Migrated all six settings to declarative `getSettingDefinitions()` render definitions; retained their names, descriptions, controls, defaults, and existing `runDetachedTask` save/error handling. Explicitly typed the return as `SettingDefinitionItem[]`. Removed deprecated `setDynamicTooltip()` because the supported Obsidian API displays slider values inline. Removed all CSS `!important` declarations using scoped compound selectors. Commits: settings migration `9f2f89dc09b19414ed4f9dd095d92ceac46acbe5`, CSS `1219119f4f0a5343172bdd636c622d0efa1996ec`, settings type correction `170beb5a1d0bbaa18267cfa91266b8479e8055bf`. Final Actions run [47053773046](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47053773046) passed all steps. Generated bundle commit: `9e9adea8c74742a97a356ffab8e7ba6372bea4b9`. Android/desktop visual regression checks remain pending. |
 | 6 | Verification and review | **Partially complete — remote checks and fresh preview completed; device regression gates pending** | WP6 was separately authorized on 3 December 2026. Re-fetched main and confirmed head 9e9adea8c74742a97a356ffab8e7ba6372bea4b9. Actions run [47053773046](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47053773046) has a completed successful verify job: version validation, npm ci, TypeScript, production build, bundle upload, generated-bundle commit, and bundle consistency all passed. The user supplied a fresh Community Directory branch preview dated 3 December 2026 against exact commit 9e9adea; it completed with source-code warnings and dependency scan Pass (no vulnerable dependencies). Residual warning groups are listed in §5.8. The dashboard still says the directory entry is Draft and that the latest release failed one or more automated checks. Current main contains WP5 declarative settings/CSS changes; published tag/release 1.2.0 still contains the older settings/CSS implementation and must not be represented as equivalent to current main. Static source review of Boot Sync, FAB, and exit/background paths is recorded in §5.8; Android/desktop runtime and visual regression checks remain pending. No tag, release asset, or publication was changed. |
+| 7 | Residual preview-warning remediation | **Authorized — planned/in progress** | Address the seven warning groups from the fresh preview against `9e9adea` using narrow runtime/type boundaries: remove unsafe `any` use around workspace events and active Markdown-view saving; treat `loadData()` as `unknown`, validate the persisted settings record and each supported field, and preserve legacy migrations/defaults; normalize non-`Error` rejection values at the Obsidian Git adapter boundary; review informational `console.log` calls and remove only logs without durable diagnostic value while retaining meaningful warnings/errors. Warning groups overlap; do not count them as seven independent defects. Preserve all §5.2 invariants. Require a fresh successful Actions verification and a new branch preview against the resulting exact `main` commit. Do not create a branch, tag/release, change release assets, publish the directory entry, or begin device regression testing within WP7. |
 
 ### 5.4 Required regression verification
 
@@ -231,5 +232,32 @@ The above is static source inspection only. It does not prove the event callback
 **Actions evidence**
 GitHub Actions run [47053773046](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47053773046), job `verify`, was inspected at step level and completed successfully. Version validation, `npm ci`, TypeScript type-check, production build, bundle upload, generated-bundle commit, and generated/committed bundle consistency all passed. This is the recorded validation/build workflow result; it is not a new run of the tag-triggered release workflow and does not constitute device regression testing.
 
+### 5.9 Work Package 7 — residual preview-warning remediation and next-stage test route
+
+**Authorization:** WP7 was authorized on 3 December 2026. This section defines the bounded scope; it is not evidence that remediation or its verification has already completed.
+
+**Implementation scope**
+1. **Workspace event boundaries:** replace the three `as any` casts used for the editor-change and Obsidian Git workspace events with a narrowly typed event-registration boundary. Keep the exact event names, callbacks, registration lifetime, and callback behavior.
+2. **Active Markdown view:** remove the two `as any` casts around the active view's optional save operation. Use an explicit runtime guard for the callable save method and preserve awaiting the save before Git actions.
+3. **Persisted settings:** treat the value returned by `loadData()` as untrusted `unknown`; verify it is a non-array record; validate the six setting fields and FAB position; retain defaults and the existing v1.1.0 migrations for `autoSyncOnExit` and `bootAutoRecovery`. Invalid/missing fields must fall back independently to defaults rather than contaminating the settings object.
+4. **Adapter rejection boundary:** ensure a synchronous exception thrown while enqueueing is rejected as an `Error`. If the thrown value is not already an `Error`, wrap it while retaining a useful message. Do not swallow failures or alter queue completion semantics.
+5. **Logging review:** remove only informational `console.log` calls that do not materially aid diagnosis. Retain meaningful `console.warn` and `console.error` paths. Do not replace logging with another noisy mechanism merely to satisfy the scanner.
+6. **Verification:** inspect the complete diff; run the repository's prescribed Actions workflow; verify the generated `main.js` is committed and consistent; then obtain a fresh Community Plugin branch preview against the exact resulting commit. Reconcile the warning groups by their underlying source expressions, not by raw count. If a warning cannot be safely resolved without changing behavior, document the reason rather than suppressing it.
+
+**Explicit non-goals and invariants**
+- No change to Obsidian Git ownership, queue ordering, action calls/options, sync semantics, Boot Sync timing/preflight, FAB tap/hold/drag behavior, exit/background behavior, settings defaults/migrations, or state transitions.
+- No unchecked `any` casts, blanket lint suppressions, silent catches, or false success states.
+- No new branch; work continues on the existing `main`.
+- No release/tag/asset mutation or Community Directory publication.
+- No Android/desktop regression test is claimed or performed by WP7.
+
+**Planned distribution and regression sequence after WP7**
+1. Finish WP7 and pass automated verification plus a fresh branch preview.
+2. Install the exact candidate files from the verified `main` build (`main.js`, `manifest.json`, and `styles.css`) into a **disposable** Obsidian test vault under `.obsidian/plugins/git-sync-companion/`; enable the plugin and test the current candidate. This manual installation does not require a public release or Community Directory approval. Do not use the user's only production vault or a remote repository that contains valuable data.
+3. Complete Android and desktop regression checks and record each result as user-tested, automated, or not tested. Include settings search/rendering and persistence, FAB tap/hold/drag and states, Boot Sync, offline local commit, full remote sync, background/exit handling, GitHub-unavailable handling, and missing/incompatible Obsidian Git behavior.
+4. Only after the candidate passes those checks, separately authorize a versioned release procedure. Create a new version/tag/release candidate rather than rewriting published 1.2.0; run the tag-triggered release workflow and review the release itself.
+5. Publish the Community Directory entry only after the release review is acceptable and the user explicitly authorizes publication.
+
+**Release/testing distinction:** a branch preview can review a branch or commit without creating a release. A public release and directory listing are distribution steps, not prerequisites for installing the candidate manually in a disposable vault. The published 1.2.0 assets are stale relative to current `main` and must not be used to validate WP5/WP7 changes.
 **Assessment updated:** 3 December 2026  
 **Assessment scope:** Review snapshot, Work Packages 1–5 implementation and CI verification, plus WP6 remote verification, the fresh branch preview, static behavioral audit, and outstanding device gates.
