@@ -72,3 +72,6 @@
 {"timestamp":"2026-12-04T15:49:54.959Z","level":"debug","sender":"plugin:vconsole:2780:38","args":[["obsidian-git:","Pushing...."]]}
 {"timestamp":"2026-12-04T15:50:04.457Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushed 2 files to remote"]]}
 {"timestamp":"2026-12-04T15:50:04.458Z","level":"debug","sender":"plugin:vconsole:2780:38","args":[["obsidian-git:","Pushed 2 files to remote"]]}
+{"timestamp":"2026-12-04T15:53:59.565Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 2 files"]]}
+{"timestamp":"2026-12-04T15:53:59.565Z","level":"debug","sender":"plugin:logstravaganza:8:132","args":[["obsidian-git:","Committed 2 files"]]}
+{"timestamp":"2026-12-04T16:45:29.211Z","level":"info","sender":"plugin:logstravaganza","args":["[Logstravaganza] Proxy set up (v2.4.1)"]}
