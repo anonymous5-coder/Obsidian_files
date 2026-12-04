@@ -1,28 +1,3 @@
 
-{"timestamp":"2026-12-04T13:11:23.621Z","level":"info","sender":"plugin:logstravaganza","args":["[Logstravaganza] Proxy set up (v2.4.1)"]}
-{"timestamp":"2026-12-04T13:12:18.229Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 2 files"]]}
-{"timestamp":"2026-12-04T13:32:53.896Z","level":"info","sender":"plugin:logstravaganza","args":["[Logstravaganza] Proxy set up (v2.4.1)"]}
-{"timestamp":"2026-12-04T13:33:27.784Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 1 file"]]}
-{"timestamp":"2026-12-04T13:33:28.308Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pulling...."]]}
-{"timestamp":"2026-12-04T13:33:34.077Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pulled 1 file from remote"]]}
-{"timestamp":"2026-12-04T13:33:34.284Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushing...."]]}
-{"timestamp":"2026-12-04T13:34:17.903Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushed 9 files to remote"]]}
-{"timestamp":"2026-12-04T13:34:40.286Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 1 file"]]}
-{"timestamp":"2026-12-04T13:34:40.737Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pulling...."]]}
-{"timestamp":"2026-12-04T13:34:49.144Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pull: Everything is up-to-date"]]}
-{"timestamp":"2026-12-04T13:34:49.397Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushing...."]]}
-{"timestamp":"2026-12-04T13:34:57.781Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushed 1 file to remote"]]}
-{"timestamp":"2026-12-04T13:35:04.552Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 1 file"]]}
-{"timestamp":"2026-12-04T13:39:24.011Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 1 file"]]}
-{"timestamp":"2026-12-04T13:46:46.949Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 2 files"]]}
-{"timestamp":"2026-12-04T13:46:47.511Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pulling...."]]}
-{"timestamp":"2026-12-04T13:46:59.178Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pull: Everything is up-to-date"]]}
-{"timestamp":"2026-12-04T13:46:59.717Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushing...."]]}
-{"timestamp":"2026-12-04T13:47:09.418Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushed 2 files to remote"]]}
-{"timestamp":"2026-12-04T13:47:30.940Z","level":"info","sender":"plugin:logstravaganza","args":["[Logstravaganza] Proxy set up (v2.4.1)"]}
-{"timestamp":"2026-12-04T13:47:40.746Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 1 file"]]}
-{"timestamp":"2026-12-04T13:47:41.059Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pulling...."]]}
-{"timestamp":"2026-12-04T13:47:46.423Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pull: Everything is up-to-date"]]}
-{"timestamp":"2026-12-04T13:47:46.634Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushing...."]]}
-{"timestamp":"2026-12-04T13:47:52.494Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushed 1 file to remote"]]}
-{"timestamp":"2026-12-04T13:47:57.800Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 1 file"]]}
+{"timestamp":"2026-12-04T15:34:39.738Z","level":"info","sender":"plugin:logstravaganza","args":["[Logstravaganza] Proxy set up (v2.4.1)"]}
+{"timestamp":"2026-12-04T15:34:43.260Z","level":"warn","sender":"plugin:git-sync-companion:616:17","args":[["[GitSync Companion] Boot Sync could not inspect uncommitted changes:",{}]]}
