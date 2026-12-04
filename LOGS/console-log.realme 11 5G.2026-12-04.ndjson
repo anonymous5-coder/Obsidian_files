@@ -13,3 +13,28 @@
 {"timestamp":"2026-12-04T15:36:06.167Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pull: Everything is up-to-date"]]}
 {"timestamp":"2026-12-04T15:36:06.356Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushing...."]]}
 {"timestamp":"2026-12-04T15:36:12.603Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Pushed 1 file to remote"]]}
+{"timestamp":"2026-12-04T15:36:29.440Z","level":"debug","sender":"plugin:obsidian-git:373:17154","args":[["obsidian-git:","Committed 1 file"]]}
+{"timestamp":"2026-12-04T15:46:27.444Z","level":"info","sender":"plugin:vconsole:6306:64","args":[["[system]","Location:","http://localhost/"]]}
+{"timestamp":"2026-12-04T15:46:27.445Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","Location:","http://localhost/"]]}
+{"timestamp":"2026-12-04T15:46:27.445Z","level":"info","sender":"plugin:vconsole:6308:325","args":[["[system]","Client:","Android 15"]]}
+{"timestamp":"2026-12-04T15:46:27.446Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","Client:","Android 15"]]}
+{"timestamp":"2026-12-04T15:46:27.446Z","level":"info","sender":"plugin:vconsole:6310:152","args":[["[system]","UA:","Mozilla/5.0 (Linux; Android 15; RMX3780 Build/AP3A.240617.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.46 Mobile Safari/537.36 obsidian/1.15.1"]]}
+{"timestamp":"2026-12-04T15:46:27.446Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","UA:","Mozilla/5.0 (Linux; Android 15; RMX3780 Build/AP3A.240617.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.46 Mobile Safari/537.36 obsidian/1.15.1"]]}
+{"timestamp":"2026-12-04T15:46:27.470Z","level":"info","sender":"plugin:vconsole:6314:49","args":[["[system]","navigationStart:",1796398552862]]}
+{"timestamp":"2026-12-04T15:46:27.470Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","navigationStart:",1796398552862]]}
+{"timestamp":"2026-12-04T15:46:27.470Z","level":"info","sender":"plugin:vconsole:6314:161","args":[["[system]","navigation:","12ms"]]}
+{"timestamp":"2026-12-04T15:46:27.470Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","navigation:","12ms"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:6314:298","args":[["[system]","dns:","0ms"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","dns:","0ms"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:6314:599","args":[["[system]","tcp:","0ms"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","tcp:","0ms"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:6314:713","args":[["[system]","request:","0ms"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","request:","0ms"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:6314:832","args":[["[system]","response:","13ms"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","response:","13ms"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:6314:998","args":[["[system]","domComplete (domLoaded):","724ms (684ms)"]]}
+{"timestamp":"2026-12-04T15:46:27.471Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","domComplete (domLoaded):","724ms (684ms)"]]}
+{"timestamp":"2026-12-04T15:46:27.472Z","level":"info","sender":"plugin:vconsole:6314:1274","args":[["[system]","loadEvent:","0ms"]]}
+{"timestamp":"2026-12-04T15:46:27.472Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","loadEvent:","0ms"]]}
+{"timestamp":"2026-12-04T15:46:27.472Z","level":"info","sender":"plugin:vconsole:6314:1399","args":[["[system]","total (DOM):","905ms (905ms)"]]}
+{"timestamp":"2026-12-04T15:46:27.472Z","level":"info","sender":"plugin:vconsole:2780:38","args":[["[system]","total (DOM):","905ms (905ms)"]]}
