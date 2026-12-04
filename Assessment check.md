@@ -246,7 +246,7 @@ The user explicitly confirmed that the existing public `Obsidian_files` reposito
 **Release and directory status**
 - Existing published tag/release `1.2.0` is stale relative to current `main` and has an earlier failed release-level automated review. Do not alter it in place.
 - Community Plugin Directory entry remains Draft and is not publicly visible.
-- Current branch pre-review at `eedb4e52` is clear; no new release has been created, no tag-triggered release workflow has been run for this candidate, no release review has been run, and no publication has occurred.
+- The previous branch pre-review at `eedb4e52` is clear, but the current `main` head `18ef1892` has not yet received its own Obsidian preview. GitHub verify/build run [47371763953](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47371763953) passed; it is not a release workflow. No new release has been created, no tag-triggered release workflow has been run for this candidate, no release review has been run, and no publication has occurred.
 
 **Next-agent handoff**
 1. Read this assessment before doing anything else, then re-fetch live `git-sync-companion/main`, `Obsidian_files/main`, relevant Actions runs, and the release workflow. Do not assume recorded SHAs remain current.
