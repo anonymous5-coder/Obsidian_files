@@ -30,7 +30,7 @@ There are three ways to distribute **GitSync Companion**:
 | Minimum Obsidian version (`minAppVersion`)         | Complete       | Updated from `1.13.0` to `1.15.1` to match verified Android testing |
 | Mobile support                                     | Complete       | `isDesktopOnly: false` (verified on Obsidian 1.15.1 Android)        |
 | Manifest description                               | Complete       | Under 250 characters, ends with a period, contains no emoji         |
-| Working tree & branch sync                         | Complete       | Working tree clean; `main` synchronized with `origin/main`          |
+| Working tree & branch sync                         | Last recorded complete | Current `main` head rechecked as `eedb4e52ae55c9d548a595911f53c769352568cc`; do not assume a local working tree state from this remote check |
 | Release workflow (`.github/workflows/release.yml`) | Complete       | Configured in repository                                            |
 
 > **Note on `minAppVersion` (`1.15.1`):** Setting `minAppVersion` to `1.15.1` aligns the declared minimum with the oldest version confirmed working during Android testing. Versions `1.13.0`–`1.15.0` are not known to be incompatible, only untested.
@@ -77,7 +77,7 @@ When a version tag (`1.2.0`) is pushed, the workflow automatically:
 
 ---
 
-## 5. Review Snapshot & Remediation Tracking — 3 December 2026
+## 5. Review Snapshot & Remediation Tracking — 4 December 2026
 
 **Latest reviewed ref:** `main`  
 **Latest preview commit:** `eedb4e52ae55c9d548a595911f53c769352568cc`  
@@ -87,7 +87,7 @@ When a version tag (`1.2.0`) is pushed, the workflow automatically:
 
 ### 5.1 Review findings and remediation status
 
-The original findings below come from the completed dashboard preview review for `e643823` and were cross-checked against the source at that baseline. Work Package 1 has since been applied to `main`; the statuses below distinguish resolved findings from intentionally retained or deferred warnings. Warning groups overlap and must not be counted as independent defects.
+The original findings below come from the completed dashboard preview review for `e643823` and were cross-checked against the source at that baseline. Work Packages 1–7 subsequently remediated the reviewed source expressions. The latest preview for `main` at `eedb4e52` is confirmed by the user to have zero source-review errors, warnings, or recommendations; the dependency scan also passed. Warning groups in the original baseline overlapped and must not be counted as independent defects.
 
 | Finding | Classification | Assessment / safe direction |
 | :--- | :--- | :--- |
