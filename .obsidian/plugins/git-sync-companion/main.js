@@ -977,3 +977,5 @@ var GitSyncCompanionPlugin = class extends import_obsidian2.Plugin {
     this.destroyFab();
   }
 };
+
+/* nosourcemap */
