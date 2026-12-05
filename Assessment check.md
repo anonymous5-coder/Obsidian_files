@@ -88,11 +88,11 @@ References:
 | Version bump to 1.2.1 | **Complete** — commit `f6de95e...`; all version fields verified |
 | Verify/build after version bump | **Passed** — run #39 |
 | Tag-triggered draft release | **Pending** — tag `1.2.1` not yet created |
-| Automated Obsidian review of exact 1.2.1 draft | **Pending** |
-| Publish and verify release assets | **Pending review** |
+| Automated Obsidian review of exact 1.2.1 draft | **Passed** — user confirms zero errors, warnings, and recommendations |
+| Publish and verify release assets | **Ready to publish** — review passed; publication not yet confirmed |
 | Obsidian Git latency root-cause confirmation | **Future work; separate** |
 | Obsidian Git upstream report or fork/integration | **Future decision; separate** |
 
 ## Next action
 
-Version `1.2.1` is already committed on existing `main` and Verify Plugin Build #39 passed. Create tag `1.2.1` on that exact head to trigger the draft-release workflow; inspect its assets and run the Obsidian Community directory automated review on the exact draft. The Obsidian dashboard's Review branch tool can preview a branch/tag/commit SHA; after release creation, the entry's `Request review` action forces a release scan. Keep Obsidian Git latency and any fork/integration work out of this release scope.
+Version `1.2.1` is already committed on existing `main` and Verify Plugin Build #39 passed. Create tag `1.2.1` on that exact head to trigger the draft-release workflow; inspect its assets and run the Obsidian Community directory automated review on the exact draft. The exact `1.2.1` release review has now passed with zero errors, warnings, and recommendations (user-confirmed). The release is ready for publication; publication and post-publication asset verification remain outstanding. Keep Obsidian Git latency and any fork/integration work out of this release scope.
