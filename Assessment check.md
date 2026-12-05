@@ -6,7 +6,7 @@
 
 ## Current decision
 
-- **GitSync Companion:** Ready for the next patch release and automated Obsidian review.
+- **GitSync Companion 1.2.1:** GitHub Release is published with all three expected assets. The user has clicked Publish in the Obsidian Developer Dashboard; public Community Plugins directory listing is not yet independently confirmed.
 - **Obsidian Git:** Separate upstream dependency/integration work. Do not block this Companion release on the unresolved mobile latency investigation.
 - Do not create another branch. Keep this assessment concise and replace superseded conclusions instead of appending duplicate history.
 
@@ -20,10 +20,11 @@
 - The user reports that the current `main` Obsidian preview completed with **zero errors, warnings, and recommendations**, the workflow-generated `main.js` was installed, and device regression passed.
 - The FAB/Boot Sync correction is therefore considered validated for the tested device and current setup. Do not reopen that defect absent new contradictory evidence.
 - Existing published release/tag `1.2.0` remains unchanged. Its previous release-level review failure is historical; do not reuse or rewrite it.
+- GitHub Release `1.2.1` is confirmed published: `draft=false`, `prerelease=false`, `published_at=2026-12-05T06:45:51Z`. The release contains `main.js` (38,314 bytes), `manifest.json` (334 bytes), and `styles.css` (3,177 bytes), each reported uploaded by GitHub.
 - `manifest.json`, `package.json`, and both `package-lock.json` version fields are now `1.2.1`; their blobs were re-fetched and verified. Current `main.js` remains byte-identical to the validated generated bundle.
 - The release workflow triggers on a pushed tag, validates that manifest/package/lock/root-lock versions all match the tag, rebuilds and verifies `main.js`, attests `main.js`, `manifest.json`, and `styles.css`, then creates a **draft** release with those three assets.
-- **Release version:** `1.2.1` is committed and the verify/build workflow passed. Next create tag `1.2.1` on current `main`; the existing release workflow will validate the tag/version match and create a draft with attested assets. Do not manually replace the generated bundle.
-- Run automated Obsidian review against the exact `1.2.1` draft release. Publish only if that release review passes with zero issues and the assets are verified.
+- **Release version:** `1.2.1` is published on GitHub. The tag-triggered workflow produced the release and uploaded all three expected assets. Do not manually replace the generated bundle.
+- Automated Obsidian review of the exact `1.2.1` draft passed with zero errors, warnings, and recommendations (user-confirmed). The user has since clicked Publish in the Obsidian Developer Dashboard. The public Community Plugins registry was checked for manifest ID `git-sync-companion`; no matching entry was present in the fetched registry snapshot. Therefore dashboard submission/publication action is user-reported, while public directory listing and installability remain unverified.
 
 ## 2. FAB / Boot Sync — resolved for current candidate
 
@@ -87,12 +88,14 @@ References:
 | Device regression | **Passed** — user confirmed |
 | Version bump to 1.2.1 | **Complete** — commit `f6de95e...`; all version fields verified |
 | Verify/build after version bump | **Passed** — run #39 |
-| Tag-triggered draft release | **Pending** — tag `1.2.1` not yet created |
+| Tag-triggered GitHub release | **Complete** — tag `1.2.1`; GitHub release is published |
+| GitHub release assets | **Verified** — `main.js`, `manifest.json`, and `styles.css` uploaded |
 | Automated Obsidian review of exact 1.2.1 draft | **Passed** — user confirms zero errors, warnings, and recommendations |
-| Publish and verify release assets | **Ready to publish** — review passed; publication not yet confirmed |
+| Obsidian Developer Dashboard Publish action | **Clicked** — user-confirmed; downstream directory listing not yet verified |
+| Public Community Plugins listing / installability | **Not yet confirmed** — `git-sync-companion` was absent from the registry snapshot checked on 5 Dec 2026 |
 | Obsidian Git latency root-cause confirmation | **Future work; separate** |
 | Obsidian Git upstream report or fork/integration | **Future decision; separate** |
 
 ## Next action
 
-Version `1.2.1` is already committed on existing `main` and Verify Plugin Build #39 passed. Create tag `1.2.1` on that exact head to trigger the draft-release workflow; inspect its assets and run the Obsidian Community directory automated review on the exact draft. The exact `1.2.1` release review has now passed with zero errors, warnings, and recommendations (user-confirmed). The release is ready for publication; publication and post-publication asset verification remain outstanding. Keep Obsidian Git latency and any fork/integration work out of this release scope.
+GitHub Release `1.2.1` is published and its three expected assets are present. The Obsidian automated review passed with zero errors, warnings, and recommendations (user-confirmed), and the user has clicked Publish in the Obsidian Developer Dashboard. The remaining release gate is to confirm that `git-sync-companion` appears in the public Obsidian Community Plugins directory and that version `1.2.1` is installable. The registry snapshot checked on 5 December did not yet contain the plugin ID, so do not mark directory publication complete until it appears. Keep Obsidian Git latency and any fork/integration work out of this release scope.
