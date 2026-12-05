@@ -4,70 +4,137 @@
 **Repositories:** `anonymous5-coder/git-sync-companion` (`main` only) and `anonymous5-coder/Obsidian_files` (`main`)  
 **Rule:** Do not create another branch. Keep this file concise and current; replace stale status rather than append duplicate histories.
 
-## 1. Authoritative repository state
+## 1. Authoritative repository and build state
 
 - Plugin default branch: `main`.
-- Current plugin `main` head: `18ef1892f3ffd0de6d73dfde3d23cf599fca4271` (generated production-bundle commit, 4 December 2026).
-- Latest source fix: `f5227018cc35ed48530ce0f0494fa77b3fdc60bc`; corrected Obsidian Git status-shape handling by requiring `changed` and `staged` arrays and checking their lengths. Untracked files are included in `changed`; there is no `not_added` array in the verified Obsidian Git status shape.
-- Current `main.js` blob: `14ee5eb97d1298fc37d229a4b20d623dd1ca8f10`.
-- Current manifest, package, and lockfile versions are all `1.2.0`; manifest `minAppVersion` is `1.15.1`, and `isDesktopOnly` is false.
-- User confirmed that exact `main` head passed Obsidian's branch pre-review with zero source-review errors, warnings, or recommendations; dependency scan passed. User installed the corrected `main.js`.
-- GitHub Actions verify/build run [47371763953](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47371763953) passed version validation, `npm ci`, type-check, production build, generated-bundle commit, and bundle consistency. This is **not** the tag-triggered release workflow.
-- Published release/tag `1.2.0` exists and is stale relative to current `main`; its prior release-level Obsidian review failed. Do not rewrite or reuse its tag/assets.
-- Release workflow `.github/workflows/release.yml` is active and triggers on any pushed tag. It validates all four version values (manifest, package, lockfile root, tag), runs `npm ci`, type-checks, builds, checks committed `main.js`, attests the three release files, and creates a **draft** release.
-- No release workflow has yet been run for the current `main` candidate; no new tag/release or release-level review exists. Directory entry remains Draft and is not publicly listed.
+- Current plugin `main` head: `07e483a964e2a439e153834f8249b610b5aecb0c` (GitHub Actions-generated production-bundle commit).
+- Source correction commit: `36041ca6b80619684c8c67572c79a6501cdf34ce`.
+- Current `src/main.ts` blob: `970aeb8fbf7e427e7f9f4f4e27cb2af25c8a4a2f`.
+- Current generated `main.js` blob: `bd54869324ba2d8163cc219ab4aaf1b6ad01609c`.
+- Current manifest, package, and lockfile versions remain `1.2.0`; manifest `minAppVersion` is `1.15.1`, and `isDesktopOnly` is false.
+- Verify/build Actions run [47470967335](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47470967335), run #38, **passed**. It completed version validation, `npm ci`, TypeScript check, production build, generated-bundle commit, and committed-bundle consistency check.
+- The workflow generated and committed `main.js` automatically in commit `07e483a...`. No manual `main.js` edit or upload was performed.
+- This CI run does not constitute an Obsidian branch preview, device regression, or release workflow.
+- Earlier main-branch Obsidian pre-review on `18ef189...` does not cover the new candidate. Re-run review on exact current `main`.
+- Published release/tag `1.2.0` exists and its previous release-level Obsidian review failed. Do not rewrite or reuse it.
+- No new tag or release has been created. Keep publication blocked until the current candidate and exact release pass their required gates.
 
-## 2. Current behavioral findings
+## 2. FAB / Boot Sync defect — source correction implemented, runtime pending
 
-### Boot Sync and FAB
+### Correct expected behavior
 
-- **Correct expected behavior:** Boot Sync does not need to put the FAB into the syncing state at the instant Boot Sync is triggered. It performs status/`canPush()` preflight and flushes the active editor before the queued commit-and-sync action sets the syncing state. This indicator delay is intentional/acceptable.
-- Remove the previous claim that a missing purple spinner immediately at Boot Sync start is a defect. Remove the prior speculative dirty-vault timer-race diagnosis; it was not runtime-proven and the user's clarified expected behavior supersedes it.
-- User previously reported the behavioral suite passed on the installed Companion candidate, including successful Boot Sync Git operations, FAB hold-sync behavior, and exit/background behavior. Revalidate the requested on-boot, FAB, and on-exit/background paths against current `main` after the Obsidian Git update before release gating. Record actual outcomes, not assumptions.
-- Preserve the architecture and invariants: Obsidian Git owns Git operations and queue; Companion invokes its queued actions. Short FAB tap = local commit; hold = queued commit-and-sync; drag = reposition only. Preserve lifecycle flags, settings, queue order, error handling, and best-effort Android exit/background semantics. Do not promise Android will finish work after process termination.
+- Boot Sync does not need to put the FAB into syncing state at the instant Boot Sync is triggered. It performs status/`canPush()` preflight and flushes the active editor first.
+- Once the actual queued `commitAndSync` action begins, the purple rotating syncing state must remain visible throughout that operation.
+- A clean vault with an unpushed local commit should show the spinner during actual sync.
+- A dirty vault with uncommitted edits must also show the spinner during actual sync; the missing/short-lived spinner in this case is a real defect, not intended behavior.
 
-### Pull-before-push performance and fresh log
+### Source findings
 
-- Earlier, before updating Obsidian Git, the user observed a 47–56 second push in a run where at least one remote file had to be pulled before the push. When no pull was needed, push duration was normal, though still noteworthy. Treat those as historical observations, not current measurements; do not attribute the delay to Companion without evidence.
-- User reports Obsidian Git was updated after that observation. The fresh post-update capture is:
-  `LOGS/console-log.realme 11 5G.2026-12-05.ndjson`
-  Blob: `1a75fe7127ce354da04d617ed45f80559a54d5f0`.
-- The fresh log records: commit 1 file at 02:25:30.664; pull starts 02:25:31.028 and reports everything up-to-date at 02:25:39.239 (8.211 s); push starts 02:25:39.452 and completes 02:25:43.345 (3.893 s). This is a successful post-update commit/pull/push with **no pull required**. It does not test the previously slow case where a changed remote file must be pulled before pushing.
-- The log contains Obsidian Git debug messages only; it does not identify whether the action was Boot Sync, FAB, or lifecycle exit, and it does not by itself verify Companion UI/lifecycle behavior. It contains no visible push error/timeout. Do not claim the pull-before-push performance issue is resolved until a controlled post-update test includes an actual incoming change and fresh timings.
-- The log does not state the installed Obsidian Git version. User reports an update; confirm the exact installed version during device validation rather than infer it from this log.
+- `onGitRefsChanged()` previously treated `canPush() === false` as proof that the working tree was clean and fully synchronized. That is invalid: `canPush()` reports whether local commits differ from the upstream ref; it does not establish that the index and working tree have no uncommitted changes.
+- `showSuccessFeedback()` scheduled a two-second reset timer. The actual sync-start path did not cancel or invalidate a timer scheduled by an earlier refs-change event.
+- A refs-change event during Boot Sync preflight/editor flush could therefore produce a false success state for a dirty tree; the stale timer could subsequently overwrite the syncing state. This is a source-supported race hypothesis matching the reported dirty-vs-clean distinction, but no runtime event/timer trace has yet proven the exact sequence.
+- CSS syncing class and spin animation were structurally correct. The identified defect is state/timer handling, not the spinner CSS.
 
-## 3. Required validation and release gates
+### Implemented correction in `36041ca...`
+
+1. Added centralized `clearSuccessResetTimer()` cleanup.
+2. Clear pending success-reset timer when the actual sync phase starts, after editor flush and before setting `isSyncing`.
+3. Changed refs-change handling to inspect Obsidian Git repository status before declaring success. Dirty/staged/untracked work preserves the dirty state; only a clean tree proceeds to the unpushed-commit check and possible success state.
+4. Added timer-identity and current-state guards so an obsolete timeout cannot overwrite a newer syncing or dirty state.
+5. Reused centralized timer cleanup during plugin unload.
+
+**Status:** source correction committed and production bundle generated by CI. Runtime correctness remains **unverified** until current `main.js` is previewed, installed, and tested on the device.
+
+## 3. Obsidian Git operations and 47–56-second latency investigation
+
+### Version and implementation
+
+- User reports that Obsidian Git was updated to the latest version. Upstream `package.json` and changelog identify version **2.44.0** (released 23 November 2026); verify the exact installed version on the device during the next test.
+- Upstream 2.44.0 changelog lists mobile filesystem-call reduction and reuse of native index stats. Those changes do not establish that push pack generation or HTTP upload latency was fixed.
+- The upstream mobile backend uses `isomorphic-git`, not native Git. The 2.44.0 lockfile resolves `isomorphic-git` to **1.44.18**.
+- Relevant upstream implementation:
+  - `src/gitActions.ts`: commit-and-sync order is pull (when configured), commit, then push; the push-start log marker is emitted immediately before `gitManager.push()`.
+  - `src/gitManager/isomorphicGit.ts`: mobile push resolves branch/tracking information, calls `getFileChangesCount()`, resolves the remote, and then invokes `git.push()`.
+  - `src/gitManager/myAdapter.ts`: source comments identify repeated tree-object walks during push; it uses a bounded loose-object cache.
+  - Mobile HTTP transport collects the outgoing async request body into an `ArrayBuffer` before calling Obsidian `requestUrl`; it does not stream the request body.
+  - `isomorphic-git` 1.44.18 push implementation enumerates objects to send, builds/compresses a pack, then sends the receive-pack HTTP request. Its pack builder accumulates output buffers.
+- Therefore the logged interval from `Pushing....` to `Pushed ...` is **not pure network-upload time**. It includes local branch/ref and tree-difference work, remote advertisement/object selection, pack generation/compression, HTTP request buffering, network transfer, and server response processing.
+- The `Pushed N files` message is a changed-file count. It does not report pack bytes, object count, or upload size.
+
+### Fresh log evidence
+
+Current file: `LOGS/console-log.realme 11 5G.2026-12-05.ndjson`  
+Current blob: `7571ccf912110382272ea33c108885546cfe0caf`.
+
+| Run | Pull interval | Push interval | Interpretation |
+|---|---:|---:|---|
+| 02:25:31.028–02:25:39.239 | 8.211 s; up-to-date | 02:25:39.452–02:25:43.345 = 3.893 s | No incoming change; successful push |
+| 02:26:04.641–02:26:12.058 | 7.417 s; up-to-date | 02:26:12.241–02:26:15.328 = 3.087 s | No incoming change; successful push |
+| 02:43:14.068–02:43:32.896 | 18.828 s; one file pulled | 02:43:33.189–02:44:17.702 = 44.513 s | Pull-required run; push interval remains unusually long |
+| 02:44:39.792 onward | Pull up-to-date at 02:44:49.790 = 9.998 s | Push begins 02:44:49.997; no completion entry in this file | Incomplete capture; do not infer duration or outcome |
+
+- The pull-required run's measured pull-plus-push portion is about **63.3 seconds**, excluding the preceding commit. The push interval is 44.513 seconds: close to, though slightly below, the previously reported 47–56-second range.
+- The same log contains no-pull pushes of 3.893 and 3.087 seconds. This is strong evidence that the slow behavior is associated with the pull-required run or its local/remote data and execution conditions, but a single pull-required sample cannot isolate the cause.
+- The 44.513-second interval begins before Obsidian Git's local push preparation is complete. It must not be reported as 44.513 seconds of network upload.
+- The log does not record file sizes, pack size, object count, per-phase timings, HTTP transfer rate, or exact initiating Companion action. It cannot establish whether the dominant cost was tree traversal, object enumeration, pack compression, request buffering, network, or remote processing.
+- The earlier 47–56-second observations remain relevant historical evidence. Do not mark the issue fixed based on the faster no-pull samples or the upstream 2.44.0 update.
+
+### Performance conclusion and next diagnostic test
+
+- GitSync Companion delegates Git operations to Obsidian Git's serialized queue. It does not implement pull, pack creation, or push transport. Do not bypass that queue or introduce a parallel Git implementation as a latency workaround.
+- The source audit identifies plausible local CPU/I/O and memory-buffering costs as well as network/server time, but does not identify the dominant component.
+- After current-candidate branch preview and spinner regression, run a controlled comparison on the same device, vault, network, and exact Obsidian Git version:
+  1. One no-pull commit-and-sync baseline.
+  2. One pull-required commit-and-sync with a small, controlled incoming remote change and a small local change.
+  3. Record timestamps for commit completion, pull start/completion, push start/completion, exact Git plugin version, and sizes of the changed files (without recording note contents).
+- Compare the two push intervals. If the pull-required case remains slow, further phase isolation requires additional upstream Obsidian Git instrumentation around tree-difference counting, remote discovery, object enumeration/pack creation, and HTTP request/response. Current console markers cannot split those phases.
+- Do not repeatedly retry a sync that appears stuck.
+
+## 4. Required preview, regression, and release gates
 
 Proceed in this order, using existing `main` only:
 
-1. **Install current `main` candidate and perform device regression.** Confirm installed files match current `main` artifacts. Manually test on-boot Boot Sync, FAB short tap and hold (including visible state transitions), and on-exit/background behavior for configured actions. Include clean/up-to-date and dirty/uncommitted cases as applicable. Android exit/background completion is best-effort. The assistant cannot physically operate the user's Android device; use user-performed results as the device evidence.
-2. **Inspect fresh logs and performance.** Preserve the 5 December log as the post-update baseline. Separately test a case with an actual incoming remote change (pull required) and a no-pull case. Record pull and push durations independently, exact Obsidian Git version, and any errors. Avoid repeated sync attempts if an operation appears stuck.
-3. **Run the GitHub Actions release workflow cleanly.** The current workflow is tag-triggered. Since `1.2.0` is already published and the current candidate still reports version `1.2.0`, do not push/reuse that tag. After the current `main` candidate passes device regression and branch pre-review, bump all version fields consistently to the next appropriate version (normally `1.2.1` for a patch release), rebuild and verify `main.js`, then create the new matching tag. Confirm the release workflow completes every step and creates a draft release.
-4. **Release-level Obsidian review.** Run automated Obsidian review on that exact draft release. A successful branch preview is not a substitute. Require zero review issues and zero regressions.
-5. **Failure loop.** If any manual regression or release review issue appears, fix it on existing `main`, rerun the main-branch Obsidian pre-review and relevant device regression, then create a corrected versioned release candidate and review it. Never patch only the release asset.
-6. **Distribution.** Keep the release draft and directory entry Draft until all gates pass. Publish/distribute only after the release review passes with zero regressions; verify final release assets and update this assessment with the final state.
+1. **Obsidian branch preview of exact current main.** Run the Obsidian pre-review on `07e483a...`, not on the previous `18ef189...` candidate. Require zero source-review errors, warnings, and recommendations; record dependency scan result.
+2. **Install exact generated bundle.** Install the workflow-generated `main.js` blob `bd548693...` together with the matching manifest/styles from current `main`. Verify the installed files correspond to this candidate.
+3. **Device regression.** Test:
+   - Dirty vault with uncommitted changes and no unpushed commits: Boot Sync spinner must appear after preflight/editor flush and remain visible throughout actual queued sync.
+   - Clean vault with an unpushed local commit: spinner remains visible throughout actual sync.
+   - Successful sync: green success feedback appears after confirmed completion and returns to idle after its timeout.
+   - Edits during sync: dirty state is preserved; no false green success.
+   - Boot Sync startup/preflight delay remains acceptable.
+   - FAB short tap = local commit; hold = full queued commit-and-sync; drag = reposition only.
+   - On-exit/background behavior for configured actions. Android completion after process termination remains best-effort; do not promise guaranteed completion.
+4. **Performance comparison.** Capture the controlled no-pull and pull-required runs described in Section 3. Treat the 5 December log as existing evidence, not a substitute for this controlled comparison.
+5. **Failure loop.** If preview or regression flags a defect, fix it on existing `main`, let Verify Plugin Build regenerate and verify `main.js`, then repeat preview and affected device regression.
+6. **New release candidate.** Only after current main preview and device regression pass, bump all version fields consistently to the next appropriate patch version (normally `1.2.1`), verify the generated bundle, and create the matching new tag. Never reuse or rewrite tag/release `1.2.0`.
+7. **Release-level review and publication.** Confirm the tag-triggered release workflow completes and creates a draft. Run Obsidian review on that exact draft release. If it fails, return to main fix → build → preview → regression. Publish/distribute only after zero-issue release review and zero regressions; verify final assets.
 
-## 4. Test status — current evidence
+## 5. Current gate status
 
-| Gate / test | Status | Evidence and limitation |
+| Gate | Status | Evidence / limitation |
 |---|---|---|
-| Main-branch Obsidian pre-review | **Pass (user-confirmed)** | Exact head `18ef1892...`; zero source errors/warnings/recommendations; dependency scan passed. |
-| Verify/build Actions | **Pass** | Run [47371763953](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47371763953); not the release workflow. |
-| Current `main.js` installation | **Previously user-confirmed** | User installed corrected bundle. Reconfirm exact installed artifact set during release regression. |
-| Boot Sync on-boot behavior | **Prior user-reported pass; current regression pending** | Fresh 5 December log has successful Git operations but does not identify the initiating action or verify UI behavior. |
-| FAB short tap / hold / drag and states | **Prior user-reported pass; current regression pending** | Fresh log cannot identify FAB action or verify UI. |
-| On-exit/background behavior | **Prior user-reported pass; current regression pending** | Must repeat/confirm on the current installed candidate; Android termination remains best-effort. |
-| Post-update no-pull performance | **Observed successful** | Fresh log: pull up-to-date in 8.211 s; push in 3.893 s. Single observation only. |
-| Post-update pull-required performance | **Not tested** | Needed to compare with historical 47–56 s push when remote changes had to be pulled first. |
-| Tag-triggered release workflow for new candidate | **Pending** | Requires a new matching version/tag after main regression gate. |
-| Obsidian review of new release | **Pending** | Must review the exact draft release after workflow completion. |
-| Publication/distribution | **Blocked pending all gates** | Existing 1.2.0 review failed; no new candidate is approved. |
+| Source-level FAB correction | **Implemented** | Commit `36041ca...`; runtime behavior not yet proven |
+| Generated production `main.js` | **Pass** | Workflow-generated in `07e483a...`; blob `bd548693...` |
+| Verify/build Actions | **Pass** | Run [47470967335](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47470967335), all steps successful |
+| Current-candidate Obsidian branch preview | **Pending** | Previous preview on `18ef189...` is not sufficient |
+| Current generated bundle installed on device | **Pending** | User previously installed earlier candidate; new bundle must be installed |
+| Dirty-vault spinner regression | **Pending** | Specific reported defect; validate exact fixed candidate |
+| Clean unpushed-commit spinner regression | **Pending** | Must verify spinner remains visible throughout actual operation |
+| FAB success/dirty/edit-during-sync states | **Pending** | Validate timer and state transitions |
+| Boot Sync / FAB / on-exit-background suite | **Pending** | Re-run on exact new candidate |
+| Post-update no-pull timing | **Observed** | 3.893 s and 3.087 s push intervals in 5 Dec log |
+| Post-update pull-required timing | **Observed slow** | 44.513 s push interval after one-file pull; exact phase attribution unresolved |
+| Controlled latency comparison | **Pending** | Needed to determine reproducibility and data-size dependence |
+| New-version release workflow | **Pending** | Version remains 1.2.0; no new tag |
+| Release-level Obsidian review | **Pending** | Must review exact new draft release |
+| Publication/distribution | **Blocked** | All current-candidate and release gates must pass |
 
-## 5. Next action / handoff
+## 6. Next handoff
 
-- First complete and report the current-device regression for on-boot Boot Sync, FAB, and on-exit/background, and capture a post-update pull-required performance test. The existing 5 December log is a useful no-pull baseline, not complete release evidence.
-- Then verify current `main` preview state again before version bump/tagging. Re-fetch live refs and workflow state before each release action.
-- Do not create a branch. Do not reuse or rewrite tag/release `1.2.0`. Do not publish before the new release itself passes automated review and regression.
-- Update this file in place after each completed gate; remove superseded status rather than append repeated logs.
+- Run Obsidian branch preview on current `main` head `07e483a...` and provide its full result.
+- Install the exact generated `main.js` and run the dirty-vault spinner regression first, followed by the clean unpushed-commit case and the remaining lifecycle/FAB checks.
+- After those pass, run the controlled no-pull vs pull-required timing comparison. Record phase timestamps and changed-file sizes, not note contents.
+- Do not create another branch. Do not create a new tag/release or publish yet.
+- Keep this file updated in place after each completed gate; replace superseded claims rather than appending duplicate history.
 
-**Assessment status (5 December 2026):** Main preview and verify/build CI pass; corrected bundle previously installed; prior behavioral tests user-reported passed. Fresh post-Obsidian-Git-update log shows a successful no-pull commit/pull/push (8.211 s pull status, 3.893 s push). Current-device regression, pull-required performance comparison, new-version tag-triggered release workflow, release-level Obsidian review, and publication remain pending.
+**Assessment status (5 December 2026):** FAB state/timer correction committed to existing `main`; Verify Plugin Build #38 passed and generated the matching production `main.js`. The 5 December log confirms a 44.513-second aggregate Obsidian Git push interval in a pull-required run, compared with 3.893/3.087-second no-pull pushes. Current-candidate Obsidian preview, device regression, controlled latency comparison, new-version release workflow, release-level review, and publication remain pending.
