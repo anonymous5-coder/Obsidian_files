@@ -22,7 +22,7 @@
 ### Boot Sync and FAB
 
 - **Correct expected behavior:** Boot Sync does not need to put the FAB into the syncing state at the instant Boot Sync is triggered. It performs status/`canPush()` preflight and flushes the active editor before the queued commit-and-sync action sets the syncing state. This indicator delay is intentional/acceptable.
-- Remove the previous claim that a missing purple spinner immediately at Boot Sync start is a defect. Also remove the speculative dirty-vault `successResetTimer` race as an active issue; it was not runtime-proven and the user's clarified expected behavior supersedes that diagnosis.
+- Remove the previous claim that a missing purple spinner immediately at Boot Sync start is a defect. Remove the prior speculative dirty-vault timer-race diagnosis; it was not runtime-proven and the user's clarified expected behavior supersedes it.
 - User previously reported the behavioral suite passed on the installed Companion candidate, including successful Boot Sync Git operations, FAB hold-sync behavior, and exit/background behavior. Revalidate the requested on-boot, FAB, and on-exit/background paths against current `main` after the Obsidian Git update before release gating. Record actual outcomes, not assumptions.
 - Preserve the architecture and invariants: Obsidian Git owns Git operations and queue; Companion invokes its queued actions. Short FAB tap = local commit; hold = queued commit-and-sync; drag = reposition only. Preserve lifecycle flags, settings, queue order, error handling, and best-effort Android exit/background semantics. Do not promise Android will finish work after process termination.
 
