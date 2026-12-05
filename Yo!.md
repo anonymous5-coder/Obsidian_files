@@ -1,1 +1,0 @@
-Fab behaviour indication test.
