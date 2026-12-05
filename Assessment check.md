@@ -63,12 +63,16 @@ The user's later Termux history output shows:
 
 This proves that the local vault history contains a merge commit with two parents. It does **not** prove that this particular merge was created by the earlier slow pull; it may be a later merge bringing the assessment update into local `main`. Do not treat the 44.513-second run as conclusively explained by a merge-triggered history walk without matching the merge commit to that run.
 
-### Upstream investigation to retain for future work
+### Upstream investigation — updated 5 December 2026
 
-- Obsidian Git 2.44.0 uses `isomorphic-git`; the reviewed lockfile resolved 1.44.18.
-- Upstream `isomorphic-git` PR #2458 addresses excessive history traversal/pack generation after a pull creates a merge commit; the correction was released in 1.44.19.
-- This is a strong upstream lead, not yet a proven explanation for the user's specific 44.513-second run. Confirm the installed Obsidian Git dependency version and reproduce with a controlled test before attributing the measured latency to it.
-- Possible future paths: report the lockfile/dependency issue to the Obsidian Git owner, or fork Obsidian Git and maintain the dependency/integration independently. These are separate choices and are not authorized implicitly by this Companion release task.
+- The latest published Obsidian Git release currently verified is **2.44.0** (published 23 November 2026). Its tag-specific `package.json` declares `isomorphic-git: ^1.44.18`, but its `pnpm-lock.yaml` resolves exactly **1.44.18**.
+- Upstream `isomorphic-git` PR [#2458](https://github.com/isomorphic-git/isomorphic-git/pull/2458), titled “stop push from re-sending history after a merge,” merged on **23 November 2026 at 20:26:14 UTC** and was released as 1.44.19. Obsidian Git 2.44.0's GitHub release was already published at **11:58:00 UTC** that day, before the PR merge. Therefore 2.44.0 cannot contain the PR #2458 fix; the tag's lockfile independently confirms it still uses 1.44.18.
+- The current Obsidian Git `master` branch still declares `^1.44.18` and its current lockfile still resolves **1.44.18**. A semver range alone does not update the dependency used by a reproducible pnpm build; the lockfile must be updated and a new plugin release built.
+- PR #2458's report describes the exact mechanism suspected here: after merging the remote branch, push history traversal can resend nearly the entire repository. Its author's Android test improved from 256 seconds / 9.4 MB to 9 seconds / 8 KB after the fix. This is strong corroboration, not proof of the user's individual run.
+- The user's 5 December log remains the primary local evidence: no-pull push intervals were 3.893 s and 3.087 s; the pull-required run took 18.828 s for the pull and 44.513 s from push-start to push-completion. It records one file pulled but does not expose pack size, object count, transferred bytes, or per-phase timings. The later Termux output proves a merge commit exists in local history but does not tie that exact merge to the 44.513-second run.
+- Obsidian Git 2.43.0 and 2.44.0 also include other mobile performance changes (duplicate packfile-load avoidance in mobile history, fewer native filesystem calls, and reuse of native index stats). These are distinct from PR #2458 and should not be conflated with it.
+- Next investigation: confirm the exact installed Obsidian Git version on the user's device; then preserve current logs, validate console capture, and run a controlled comparison that records pull, push, remote state, and history shape. Do not trigger another Boot Sync before the logging path is verified and the test is deliberately prepared.
+- Possible later paths: report the stale lockfile/dependency update to the Obsidian Git owner, or consider a separately authorized fork only if upstream action is unavailable or insufficient. No fork or upstream code change is authorized by this investigation alone.
 - GitSync Companion delegates Git work to Obsidian Git's queue. Do not bypass that queue or introduce a second Git engine as a latency workaround.
 
 References:
