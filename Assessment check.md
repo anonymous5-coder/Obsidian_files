@@ -6,7 +6,7 @@
 
 ## Current decision
 
-- **GitSync Companion 1.2.1:** GitHub Release is published with all three expected assets. The user has clicked Publish in the Obsidian Developer Dashboard; public Community Plugins directory listing is not yet independently confirmed.
+- **GitSync Companion 1.2.1:** GitHub Release is published with all three expected assets. The user confirms the public Obsidian Community listing is visible at `https://community.obsidian.md/plugins/git-sync-companion`; in-app Browse visibility is still pending.
 - **Obsidian Git:** Separate upstream dependency/integration work. Do not block this Companion release on the unresolved mobile latency investigation.
 - Do not create another branch. Keep this assessment concise and replace superseded conclusions instead of appending duplicate history.
 
@@ -24,7 +24,7 @@
 - `manifest.json`, `package.json`, and both `package-lock.json` version fields are now `1.2.1`; their blobs were re-fetched and verified. Current `main.js` remains byte-identical to the validated generated bundle.
 - The release workflow triggers on a pushed tag, validates that manifest/package/lock/root-lock versions all match the tag, rebuilds and verifies `main.js`, attests `main.js`, `manifest.json`, and `styles.css`, then creates a **draft** release with those three assets.
 - **Release version:** `1.2.1` is published on GitHub. The tag-triggered workflow produced the release and uploaded all three expected assets. Do not manually replace the generated bundle.
-- Automated Obsidian review of the exact `1.2.1` draft passed with zero errors, warnings, and recommendations (user-confirmed). The user has since clicked Publish in the Obsidian Developer Dashboard. The public Community Plugins registry was checked for manifest ID `git-sync-companion`; no matching entry was present in the fetched registry snapshot. Therefore dashboard submission/publication action is user-reported, while public directory listing and installability remain unverified.
+- Automated Obsidian review of the exact `1.2.1` draft passed with zero errors, warnings, and recommendations (user-confirmed). The user clicked Publish in the Obsidian Developer Dashboard and now confirms the public listing is visible at `https://community.obsidian.md/plugins/git-sync-companion`. The plugin is not yet visible in the in-app Community Plugins Browse search; official Obsidian guidance says new submissions can take up to 24 hours to become searchable/downloadable in the app. In-app discovery/installability remains pending.
 
 ## 2. FAB / Boot Sync — resolved for current candidate
 
@@ -91,11 +91,12 @@ References:
 | Tag-triggered GitHub release | **Complete** — tag `1.2.1`; GitHub release is published |
 | GitHub release assets | **Verified** — `main.js`, `manifest.json`, and `styles.css` uploaded |
 | Automated Obsidian review of exact 1.2.1 draft | **Passed** — user confirms zero errors, warnings, and recommendations |
-| Obsidian Developer Dashboard Publish action | **Clicked** — user-confirmed; downstream directory listing not yet verified |
-| Public Community Plugins listing / installability | **Not yet confirmed** — `git-sync-companion` was absent from the registry snapshot checked on 5 Dec 2026 |
+| Obsidian Developer Dashboard Publish action | **Complete** — user-confirmed |
+| Public Community Plugins listing | **Visible** — user confirms `https://community.obsidian.md/plugins/git-sync-companion` |
+| In-app Browse search / installation | **Pending propagation** — official guidance allows up to 24 hours after submission |
 | Obsidian Git latency root-cause confirmation | **Future work; separate** |
 | Obsidian Git upstream report or fork/integration | **Future decision; separate** |
 
 ## Next action
 
-GitHub Release `1.2.1` is published and its three expected assets are present. The Obsidian automated review passed with zero errors, warnings, and recommendations (user-confirmed), and the user has clicked Publish in the Obsidian Developer Dashboard. The remaining release gate is to confirm that `git-sync-companion` appears in the public Obsidian Community Plugins directory and that version `1.2.1` is installable. The registry snapshot checked on 5 December did not yet contain the plugin ID, so do not mark directory publication complete until it appears. Keep Obsidian Git latency and any fork/integration work out of this release scope.
+GitHub Release `1.2.1` is published and its three expected assets are present. The Obsidian automated review passed with zero errors, warnings, and recommendations (user-confirmed). The user clicked Publish and confirms the public listing is visible at `https://community.obsidian.md/plugins/git-sync-companion`. The only remaining release gate is propagation into the in-app Community Plugins Browse index and confirmation of installation. Obsidian's published guidance allows up to 24 hours for a newly submitted plugin to become searchable/downloadable in the app. Keep Obsidian Git latency and any fork/integration work out of this release scope.
