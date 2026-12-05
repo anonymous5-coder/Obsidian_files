@@ -13,15 +13,16 @@
 ## 1. GitSync Companion — release candidate
 
 - Current candidate source fix: `36041ca6b80619684c8c67572c79a6501cdf34ce`.
-- Current generated-bundle commit: `07e483a964e2a439e153834f8249b610b5aecb0c`.
-- Generated `main.js` blob: `bd54869324ba2d8163cc219ab4aaf1b6ad01609c`.
-- Verify Plugin Build #38 passed: [Actions run 47470967335](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47470967335). It validated versions, installed locked dependencies, type-checked, built the production bundle, committed the generated bundle, and verified bundle consistency.
+- FAB source-fix commit: `36041ca6b80619684c8c67572c79a6501cdf34ce`.
+- Last generated-bundle commit: `07e483a964e2a439e153834f8249b610b5aecb0c`; current `main.js` blob remains `bd54869324ba2d8163cc219ab4aaf1b6ad01609c`.
+- Version-bump commit: `f6de95e15496e065635839719f5da4cb58ad2bbb` (current `main` head at reconciliation).
+- Verify Plugin Build #39 passed: [Actions run 47487328349](https://github.com/anonymous5-coder/git-sync-companion/actions/runs/47487328349). Version validation, `npm ci`, TypeScript check, production build, generated-bundle consistency, and workflow completion all passed. The generated output matched committed `main.js`, so no additional bundle commit was needed.
 - The user reports that the current `main` Obsidian preview completed with **zero errors, warnings, and recommendations**, the workflow-generated `main.js` was installed, and device regression passed.
 - The FAB/Boot Sync correction is therefore considered validated for the tested device and current setup. Do not reopen that defect absent new contradictory evidence.
 - Existing published release/tag `1.2.0` remains unchanged. Its previous release-level review failure is historical; do not reuse or rewrite it.
-- Current `manifest.json`, `package.json`, and `package-lock.json` are all still `1.2.0`.
+- `manifest.json`, `package.json`, and both `package-lock.json` version fields are now `1.2.1`; their blobs were re-fetched and verified. Current `main.js` remains byte-identical to the validated generated bundle.
 - The release workflow triggers on a pushed tag, validates that manifest/package/lock/root-lock versions all match the tag, rebuilds and verifies `main.js`, attests `main.js`, `manifest.json`, and `styles.css`, then creates a **draft** release with those three assets.
-- **Next release version:** `1.2.1`. Bump all four version values consistently, let Verify Plugin Build regenerate/verify `main.js`, then create tag `1.2.1`. Do not manually replace the generated bundle.
+- **Release version:** `1.2.1` is committed and the verify/build workflow passed. Next create tag `1.2.1` on current `main`; the existing release workflow will validate the tag/version match and create a draft with attested assets. Do not manually replace the generated bundle.
 - Run automated Obsidian review against the exact `1.2.1` draft release. Publish only if that release review passes with zero issues and the assets are verified.
 
 ## 2. FAB / Boot Sync — resolved for current candidate
@@ -84,9 +85,9 @@ References:
 | Current-main Obsidian preview | **Passed** — user reports zero errors/warnings/recommendations |
 | Current generated bundle installed | **Complete** — user confirmed |
 | Device regression | **Passed** — user confirmed |
-| Version bump to 1.2.1 | **Next** |
-| Verify/build after version bump | **Pending** |
-| Tag-triggered draft release | **Pending** |
+| Version bump to 1.2.1 | **Complete** — commit `f6de95e...`; all version fields verified |
+| Verify/build after version bump | **Passed** — run #39 |
+| Tag-triggered draft release | **Pending** — tag `1.2.1` not yet created |
 | Automated Obsidian review of exact 1.2.1 draft | **Pending** |
 | Publish and verify release assets | **Pending review** |
 | Obsidian Git latency root-cause confirmation | **Future work; separate** |
@@ -94,4 +95,4 @@ References:
 
 ## Next action
 
-Bump `manifest.json`, `package.json`, and both version fields in `package-lock.json` from `1.2.0` to `1.2.1` on existing `main`. Let the build workflow run and generate/verify `main.js`. Then create the `1.2.1` tag, inspect the generated draft release and assets, and run automated Obsidian review on that exact draft. Keep Obsidian Git latency and any fork/integration work out of this release scope.
+Version `1.2.1` is already committed on existing `main` and Verify Plugin Build #39 passed. Create tag `1.2.1` on that exact head to trigger the draft-release workflow; inspect its assets and run the Obsidian Community directory automated review on the exact draft. The Obsidian dashboard's Review branch tool can preview a branch/tag/commit SHA; after release creation, the entry's `Request review` action forces a release scan. Keep Obsidian Git latency and any fork/integration work out of this release scope.
