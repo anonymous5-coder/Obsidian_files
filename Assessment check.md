@@ -81,7 +81,7 @@ References:
 | Gate | Status |
 |---|---|
 | FAB source correction | **Complete** |
-| Generated production bundle and Verify Plugin Build #38 | **Passed** |
+| Generated production bundle and Verify Plugin Build #38 / #39 | **Passed** |
 | Current-main Obsidian preview | **Passed** — user reports zero errors/warnings/recommendations |
 | Current generated bundle installed | **Complete** — user confirmed |
 | Device regression | **Passed** — user confirmed |
