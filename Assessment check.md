@@ -70,17 +70,6 @@ This establishes that the local vault history contains a merge commit. It does n
 - The Obsidian Git `master` branch was also observed declaring `^1.44.18` while its lockfile resolved 1.44.18. A semver range does not change the dependency selected by a reproducible pnpm build; the lockfile must be updated and a new plugin build/release produced.
 - PR #2458 describes a mechanism consistent with the suspected post-merge push-history overhead. Its author reported an Android benchmark improvement from 256 seconds / 9.4 MB to 9 seconds / 8 KB after the fix. This is strong corroboration of the mechanism, not proof that it caused the user's specific 44.513-second interval.
 - Obsidian Git 2.43.0 and 2.44.0 also include other mobile performance changes, including duplicate packfile-load avoidance in mobile history, fewer native filesystem calls, and reuse of native index stats. These are distinct from PR #2458.
-
-### Next diagnostic action
-
-The earlier vConsole capture attempt remained empty after restart. Before another deliberate sync test:
-
-1. Verify console capture with a harmless `console.log("VCONSOLE_CAPTURE_TEST")` in the vConsole, and confirm that the marker is actually captured.
-2. Preserve the existing logs and prepare a controlled test that distinguishes pull duration, push start, push completion, and resulting remote state.
-3. Do not trigger another Boot Sync until the logging path is verified and the test is deliberately prepared.
-
-The next investigation should capture enough evidence to distinguish history traversal, local Git processing, and network transfer. Do not infer a cause from the aggregate 44.513-second interval alone.
-
 ### Scope and constraints
 
 - GitSync Companion delegates Git work to Obsidian Git's queue. Do not bypass that queue or introduce a second Git engine as a latency workaround.
