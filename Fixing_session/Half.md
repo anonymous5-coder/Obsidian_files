@@ -288,6 +288,8 @@ EOF
   Extracting telephony registry logs requires careful deduplication to isolate genuine state transitions from redundant consecutive entries. Initial parsing of carrier configuration for the target subscription reveals potential operator string mismatches. Verifying whether these
   specific string arrays dictate the observed roaming behavior.
 
+
+
 ● Bash(python3 - <<'EOF'
 import re
 
@@ -303,8 +305,7 @@ for i in range(990, 1621):
     if ' - ' not in line:
         continue
     ts, rest = line.split(' - ', 1)
-
-if rest.startswith('notifyServiceStateForSubscriber'):
+    if rest.startswith('notifyServiceStateForSubscriber'):
         sub = re.search(r'subId=(\d+)', rest)
         sub_id = sub.group(1) if sub else '?'
         v = re.search(r'mVoiceRegState=(\S+)', rest)
@@ -329,11 +330,8 @@ if rest.startswith('notifyServiceStateForSubscriber'):
                dr_roam.group(1) if dr_roam else None)
         if prev_ss.get(sub_id) != key:
             prev_ss[sub_id] = key
-            print(f"[L{i+1}] {ts} sub={sub_id} V={key[1]} D={key[2]} VRAT={key[3]}
-DRAT={key[4]} op={key[5]} plmn={key[6]} roam={key[7]} reg={key[8]} rej={key[9]} mcc={key[10]}
-mnc={key[11]} tac={key[12]} nci={key[13]} cid={key[14]} dataRoamReg={key[15]}")
-    elif rest.startswith(('notifyCellInfo', 'notifySignalStrength',
-'notifyPhysicalChannelConfig')):
+            print(f"[L{i+1}] {ts} sub={sub_id} V={key[1]} D={key[2]} VRAT={key[3]} DRAT={key[4]} op={key[5]} plmn={key[6]} roam={key[7]} reg={key[8]} rej={key[9]} mcc={key[10]} mnc={key[11]} tac={key[12]} nci={key[13]} cid={key[14]} dataRoamReg={key[15]}")
+    elif rest.startswith(('notifyCellInfo', 'notifySignalStrength', 'notifyPhysicalChannelConfig')):
         continue
     else:
         print(f"[L{i+1}] {ts} {rest}")
@@ -354,6 +352,8 @@ EOF
      [L4555] Multicast routing supported: false
      [L4556] Background firewall chain enabled: true
      [L4557] IngressToVpnAddressFiltering: true
+
+     
 ● Read(~/.gemini/antigravity-cli/brain...m_generated/steps/30/output.txt) (ctrl+o to collapse)
   ⎿  Read 481 lines (ctrl+o to collapse)
 
