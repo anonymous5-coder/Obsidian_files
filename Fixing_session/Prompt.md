@@ -1,4 +1,4 @@
-You are running in Termux with ADB access (at localhost:5555) and shared storage permissions enabled.
+You are running in Termux with ADB access (at localhost:5555) and storage permissions enabled.
 Perform a READ-ONLY, NON-DESTRUCTIVE network and telephony diagnostic audit on the connected Android device (realme 11 5G / RMX3780, MediaTek Dimensity 6100+) to diagnose a recurring cellular data failure on an Airtel postpaid SIM (recently ported from Jio, device stationary).
 
 Context & observed symptom behaviors:
