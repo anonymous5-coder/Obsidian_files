@@ -1,5 +1,7 @@
 > Prompt : in obsidian directory, /storage/emulated/0/Documents/Obsidian/Fixing_session/Prompt
 
+# START
+
 ● Bash(ls -la /storage/emulated/0/Documents/Obsidian/Fixing_session/)
   ⎿  Command exited with code 0.
 
