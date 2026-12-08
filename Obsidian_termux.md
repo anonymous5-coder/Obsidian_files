@@ -14,4 +14,4 @@ It is needed to find pre-existing community plugin first, which satisfies our ne
 
 **research:**
 - Reasearch work is needed.
-- Also find the alternative of obsidian, which supports custom plugins.
+- Also find the alternative of obsidian, which supports custom plugins. 
