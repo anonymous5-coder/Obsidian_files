@@ -11,3 +11,7 @@ It is needed to find pre-existing community plugin first, which satisfies our ne
 - first standard official interface
 - professional AI work interface
 - interface for any kind of data and files.
+
+**research:**
+- Reasearch work is needed.
+- Also find the alternative of obsidian, which supports custom plugins.
